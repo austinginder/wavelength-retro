@@ -42,10 +42,10 @@ for b in "Wavelength Retro.clap" "Wavelength Retro.vst3" "Wavelength Retro.compo
 done
 echo "  universal, $version, signed"
 
-# smoke: a lead, a pad, a bass and an arp through the CLAP interface (wr-render fails on NaNs,
+# smoke: a chip lead, a pad, an FM bass, a chip arp and a drum through the CLAP interface (wr-render fails on NaNs,
 # clipping or silence)
 mkdir -p "$work/smoke"
-for p in "Anthem Supersaw" "Supersaw Pad" "Offbeat Bass" "Trance Arp"; do
+for p in "NES Square Lead" "Juno Strings" "Genesis Slap Bass" "NES Chord Arp" "NES Kick"; do
   "$work/macos/wr-render" --preset "$p" --out "$work/smoke" > "$work/smoke/log" || { cat "$work/smoke/log"; echo "smoke test failed"; exit 1; }
 done
 echo "  smoke ok"
@@ -79,12 +79,12 @@ Wavelength Retro $version for macOS (Apple silicon and Intel, macOS 11 or later)
 
 2. These builds are not notarized by Apple yet, so macOS quarantines them after a download.
    Clear that once in Terminal:
-     xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/*/Wavelength\ Trance.*
-     xattr -dr com.apple.quarantine /Applications/Wavelength\ Trance.app
+     xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/*/Wavelength\ Retro.*
+     xattr -dr com.apple.quarantine /Applications/Wavelength\ Retro.app
 
 3. Rescan plugins in your DAW. Logic and GarageBand pick up the Audio Unit after a restart.
 
-https://wavelength.run/trance/
+https://wavelength.run/retro/
 EOF
 rm -f "$dist/$name.zip"
 (cd "$work/pkg" && ditto -c -k --sequesterRsrc --keepParent "Wavelength Retro" "$dist/$name.zip")

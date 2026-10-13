@@ -24,7 +24,7 @@ ninja -C build-web
 
 ## Check it
 
-`node web/smoke.mjs` renders every factory preset through `build-web/wr.wasm` and the real `worklet.js` (its AudioWorklet globals stubbed) and compares level, stereo correlation and NaNs with `build/wr-render`, with the CPU it took. Every preset should land within 0.1 dB or so of the plugin.
+`node web/smoke.mjs` renders every factory preset through `build-web/wr.wasm` and the real `worklet.js` (its AudioWorklet globals stubbed) and compares level, stereo correlation and NaNs with `build/wr-render`, with the CPU it took. Every preset should land within 0.2 dB or so of the plugin.
 
 In a browser: Chrome, Edge, Firefox and Safari 15.2 or later (AudioWorklet and WebAssembly exceptions). Web MIDI works in Chrome, Edge and Firefox.
 

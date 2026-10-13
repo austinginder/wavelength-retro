@@ -1,4 +1,4 @@
-// Trance delay: ping-pong, stereo or mono lines with band-limited, gently saturated feedback,
+// Delay: ping-pong, stereo or mono lines with band-limited, gently saturated feedback,
 // tape-style time glide, slow wow and input ducking. Times arrive in seconds (the engine resolves sync).
 #pragma once
 

@@ -1,49 +1,57 @@
 # Wavelength Retro
 
-A trance synthesizer plugin. Supersaw leads, plucks, pads, offbeat and rolling basses, 303-style acid, arps, stabs, gated chords and risers, with the effects trance is built on: ping-pong delay, a lush hall, the trance gate and sidechain pump. It is a CLAP first, wrapped as VST3, Audio Unit (AUv2) and a standalone app, and it is MIT-licensed.
+A retro synthesizer plugin. The sound chips of the 8-bit and 16-bit consoles and computers (the NES, Game Boy, Commodore 64, the AY of the Spectrum and Atari ST, the Mega Drive's FM) and the analog and FM synths of the 80s (Juno, Jupiter, Oberheim, Prophet, Minimoog, CS-80, MS-20, DX7), in one instrument, with an **Era** knob that takes any sound from the hardware's own to a polished modern version. It is a CLAP first, wrapped as VST3, Audio Unit (AUv2) and a standalone app, and it is MIT-licensed.
 
-https://wavelength.run/trance/ has the download and a version you can play in the browser: the same engine and editor, compiled to WebAssembly.
+It is a sibling of [Wavelength Trance](https://github.com/austinginder/wavelength-trance) and shares its framework: the same plugin glue, editor technology, preset system and browser build.
 
 ## Download
 
-[wavelength-retro-macos.zip](https://github.com/austinginder/wavelength-retro/releases/latest/download/wavelength-retro-macos.zip) has the CLAP, VST3, Audio Unit and standalone app for macOS 11 or later, universal (Apple silicon and Intel).
+Not released yet. Build it from source (below); the plugins land in `build/plugins/`.
 
-1. Copy `Wavelength Retro.clap` to `~/Library/Audio/Plug-Ins/CLAP`, `.vst3` to `~/Library/Audio/Plug-Ins/VST3` and `.component` to `~/Library/Audio/Plug-Ins/Components`, and the app wherever you like.
-2. The builds aren't notarized by Apple yet, so macOS quarantines them after a download. Clear that once in Terminal:
-   ```sh
-   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/*/Wavelength\ Trance.*
-   xattr -dr com.apple.quarantine /Applications/Wavelength\ Trance.app
-   ```
-3. Rescan plugins in your DAW. Logic and GarageBand see the Audio Unit after a restart.
+## Era
 
-Windows and Linux builds aren't released yet. The code is written for them (WebView2 on Windows, no editor on Linux so far), but neither has been tested.
+Every preset has two sides, and the **Era** knob in the top bar moves between them:
+
+- **0%, Classic:** the chips play like the hardware. Pitch comes from the chip's own frequency registers (an NES A4 is 440.4 Hz, an AY's is 28 cents flat), volume moves in the chip's steps (the NES's 16 through its DAC curve, the Game Boy wave channel's four, the AY's 3 dB ones; the NES triangle and the AY's envelope have none, so they are on or off), and each console's output stage colours the sound: the NES's two high-passes and 14 kHz low-pass, the Mega Drive's soft low-pass and 9-bit DAC with its crossover step, the coarser converters of a DX7 and an AdLib card.
+- **100%, Modern:** those limits are gone (exact pitch, smooth volume, full range) and the layers a modern production adds come in, as much as the preset's **Modern** section says: **Double** (two pitch-shifted copies, a few cents up on the left and down on the right), **Width**, **Sub** (a sine at the note under low notes), **Space** (sends into the delay and reverb, even when those are off), **Glue** (saturation and bus compression, level-matched) and **Air** (a high shelf).
+
+Era is level-matched: the NES's high-passes take up to 13 dB from a low triangle note, and Retro gives that back while keeping the thin tone, so every factory preset stays within about 3 dB from 0% to 100%. Era is also a mod-matrix source, so a preset can move anything else with it. Classic presets load at 0%; the modern ones (Neon, Outrun, Sunset, Vapor...) load with Era up.
 
 ## What's inside
 
-- **Two unison oscillators**, each with up to 9 voices: saw, square (pulse width), triangle, sine and a dual saw for hoovers. Seven saws follow the Roland JP-8000's uneven voice spacing, so the supersaw shimmers the way the records do. Detune, blend (side voices against the centre), stereo width, octave, semitone, fine, phase retrigger. Osc A can phase-modulate Osc B (FM) for bells, keys and psy leads.
-- **Sub oscillator** (sine, square, triangle; one or two octaves down) and stereo **noise** with a colour control, before the filter or after it (clicks and hats whatever the cutoff).
-- **Filter:** a zero-delay-feedback 4-pole ladder (LP 24), an Acid mode (a 303-style squelch: a high-pass in the resonance loop and a harder-driven loop), a state-variable filter for LP 12, BP 12, HP 12 and notch, and a Vowel filter (three formants morphing u, o, a, e, i as the cutoff rises from 200 Hz to 4 kHz, so sweeps sound sung). Drive, key tracking, velocity and a bipolar envelope amount.
-- **Three envelopes** (amp, filter, mod) with analog-style curves, **two LFOs** (seven shapes, free or tempo-synced, per-note retrigger or free-running, fade-in delay).
-- **Mod matrix:** 8 slots from 15 sources (LFOs, envelopes, velocity, key, mod wheel, aftertouch, per-note random, 4 macros, and a Release ramp that rises after note-off for hoover dives) to 40 destinations: pitch, levels, pulse width, detune, unison width, FM, cutoff, resonance, drive, glide, amp envelope times, LFO rates and depths, mod-envelope depth, and the effects (delay and reverb mix, gate depth and length, pump depth, drive, arp gate and octaves). The factory leads put vibrato depth on the mod wheel.
-- **Four macros** per preset with their own names, for one-knob performance moves (brightness, space, detune, drive). Brightness loads centred at 50%, so it darkens as well as brightens.
-- **Voice modes:** poly (up to 16 voices), mono and legato with glide (always or legato-only), pitch bend range, transpose, velocity sensitivity and analog drift.
-- **Arpeggiator:** up, down, up/down, down/up, as played, random and chord modes, 1 to 4 octaves, gate, swing and latch, and a 16-step pattern of rests and accents (an accent plays about 4 dB louder with a filter kick, like a 303's), locked to the host's song position.
-- **Trance gate:** a 16-step pattern at any note value with length, attack, release and depth, sample-accurate against the host's transport, after the delay and reverb (crisp) or before them (the echoes fill the gaps). Tempo divisions run from 32 bars to 1/64.
-- **Effects:** distortion (soft, hard, tube, wavefolder at 2x oversampling, and a bit crusher), chorus (classic, or a Juno-60 style ensemble), phaser, delay (ping-pong, stereo or mono; tempo-synced or in milliseconds; filters and saturation in the feedback; tape wobble; ducking so echoes bloom between notes), reverb (an 8-line feedback delay network hall), EQ, sidechain-style pump, master width and an output limiter. The low end below ~110 Hz is always kept mono.
-- **54 factory presets** in Lead, Pluck, Pad, Bass, Acid, Arp, Stab, Gate, FX and Keys, levelled so browsing doesn't jump in loudness. Basses carry a sub an octave down, so write them around E2 to C3. The risers sweep over LFO 2's division (8 bars up, 4 down by default), so they land on the drop at any tempo.
+- **Two unison oscillators**, each with up to 9 voices, of 17 types:
+  - analog **Saw**, **Pulse** (pulse width), **Triangle** and **Sine**, band-limited, with the JP-8000's uneven spread for a supersaw;
+  - **NES** pulse (12.5, 25, 50 and 75% duty), the 32-step **triangle** through its DAC, and **noise** from the 15-bit LFSR, long or the metallic short mode;
+  - **Game Boy** pulse and the **wave channel** with eight 4-bit wave tables;
+  - **C64 SID** saw, pulse, triangle, noise (the 23-bit LFSR clocked by the oscillator, as on the chip) and its **combined waveforms** (saw+triangle, pulse+triangle, pulse+saw, all three; approximated: the real chip's analog bleed is modelled as a blur);
+  - the **AY / YM** square, and its envelope generator played as a waveform: the **buzzer** bass of the Atari ST and the Spectrum (falling saw, rising saw, triangle, in its logarithmic steps);
+  - **FM**: the 4-operator engine (below).
+  Every stepped waveform is band-limited at every step (polyBLEP), and noise is box-filtered over each sample, so the chips sound like the chips, not like an emulator aliasing at 48 kHz (the Lo-Fi effect adds that on purpose). Osc B can **hard-sync** to Osc A, be **ring-modulated** by it (the SID's way, by A's top bit, when B is a chip) or phase-modulated (FM A>B). **Shape** picks what a chip offers: duty, wave table, noise mode, combination or envelope shape. Analog oscillators drift; the chips and FM keep their crystal-clock pitch and key on from phase 0.
+- **FM:** four operators in the YM2612's eight algorithms (the shapes of 4-op DX patches too), feedback on operator 1, the OPL2's four waves (sine, half sine, absolute sine, quarter sine), and per operator a ratio (0.5, 1..16), fine ratio (DX style), detune, level (a 48 dB attenuator curve), velocity and its own ADSR. **Style** sets what Era 0 sounds like: Genesis, DX, OPL or clean. The FM tab draws the algorithm and marks the carriers.
+- **Sub oscillator** (sine, square, triangle, or the NES's stepped triangle; one or two octaves down) and stereo **noise** with a colour control, before or after the filter.
+- **Filters after the synths they come from:** the Moog-style **ladder** (24 dB, also Prophet and Jupiter), the **Juno**'s softer OTA ladder, the Oberheim **SEM** 12 dB state-variable filter (low-pass, band-pass, high-pass, notch), the Korg **MS-20** low-pass that screams near the top of its resonance, and its high-pass, the C64 **SID** filter (12 dB, mild resonance, its asymmetric distortion), a **Vowel** formant filter, or **Off** (the chips had none). Drive, key tracking, velocity and a bipolar envelope amount.
+- **Tracker:** per-note sequences stepped at a frame rate (60 Hz NTSC, 50 Hz PAL, any rate, or a tempo division), the way a tracker's instrument macros build chip sounds. Three lanes of 16 steps: **pitch** (semitones: chord arpeggios on one key, kick drum drops, the coin sound), **shape** (duty or wave per frame: a 50% first frame for bite) and **level** (0-15: claps, echo steps). Each lane plays once, then loops from its loop step or holds the last.
+- **Arpeggiator:** up, down, up/down, down/up, as played, random and chord modes, 1 to 4 octaves, gate, swing, latch, a 16-step pattern of rests and accents, tempo-synced or at a rate in **Hz**, and with **Retrig** off the **chip arpeggio**: one note stepping through the held chord without restarting its envelopes, as a tracker plays chords on one channel.
+- **Three envelopes** (amp, filter, mod), **two LFOs** (seven shapes, free or synced, per-note retrigger or free-running, fade-in delay).
+- **Mod matrix:** 8 slots from 16 sources (LFOs, envelopes, velocity, key, mod wheel, aftertouch, random, 4 macros, Release, Era) to 47 destinations, among them the oscillators' pitch, level, pulse width and detune, FM and ring amounts, each FM operator's level and the feedback, the filter, the amp envelope's times, the LFO and mod-envelope depths, and the effects. A depth that a macro is routed to starts from zero, so a Vibrato macro at 0% is no vibrato; depths scale double, so a macro at 50% gives the routing's own amount.
+- **Four macros** per preset with their own names (Crunch, Echo, Vibrato, Glide on a chip lead; Brightness, Space... on the synths). Brightness loads centred at 50%, so it darkens as well as brightens.
+- **Voice modes:** poly (up to 16 voices), mono and legato with glide, pitch bend range, transpose, velocity sensitivity and drift.
+- **Effects:** distortion (soft, hard, tube, wavefolder, bit crusher), **Lo-Fi** (bit depth and a sample-and-hold rate, aliasing and all), chorus (classic, the **Juno**-60's, or a string machine's three-phase **String** ensemble), phaser, delay (ping-pong, stereo or mono; tempo-synced or in milliseconds; ducking; tape wobble), reverb (an 8-line FDN hall with a **gate** for the 80s gated reverb), **Tape** (wow, flutter, a worn high end and hiss that fades out with the music), EQ, sidechain-style pump, master width and an output limiter. The low end below ~110 Hz stays mono.
+- **77 factory presets** in Lead, Bass, Pad, Keys, Brass, Pluck, Arp, Drums and FX, named for their machine (NES Square Lead, C64 Hubbard Lead, Genesis Slap Bass, DX Tine EP, Juno Strings, OB Jump Brass, CS Blade Brass...) and modern takes (Neon Pulse Lead, Outrun Lead, Night Drive Bass, Sunset Pad, Vapor EP...). Levelled per category so browsing doesn't jump in loudness, checked to sound at the written note (the drums and effects are pitched: play them at C4; the arps play the octaves they are set to), and level-matched across Era.
 - **User presets** save as JSON (`.wrpreset`) to `~/Library/Application Support/Wavelength Retro/Presets` on macOS (`%APPDATA%\Wavelength Retro\Presets` on Windows, `~/.local/share/wavelength-retro/presets` on Linux).
-- **Host integration:** every parameter is automatable with readable names and values, state saves by parameter key (presets from older versions keep loading), CLAP preset discovery lists the factory and user presets in hosts that read it (Bitwig Studio, Wavelength) and loads factory presets by name, and the plugin reports its tail (release, reverb and delay) so offline renders keep it.
-- **Editor:** an HTML interface in an embedded WebView (WKWebView on macOS, WebView2 on Windows), with a light that shows when the output limiter is working.
-- **Computer-keyboard piano (standalone app):** with Caps Lock on, the keyboard plays notes in the layout DAWs use: A to ' are the white keys from C3, W E T Y U O P the black keys, Z and X shift the octave, C and V change velocity. Inside a DAW the plugin leaves the keyboard to the host.
+- **Host integration:** every parameter is automatable with readable names and values, state saves by parameter key, CLAP preset discovery lists the factory and user presets (Bitwig Studio, Wavelength) and loads factory presets by name, and the plugin reports its tail.
+- **Editor:** an HTML interface in an embedded WebView. The oscillator displays draw each chip's own waveform and name its machine (and whether it is playing like the hardware); the Tracker tab edits the lanes by dragging and shows the playhead.
+- **Computer-keyboard piano (standalone app):** with Caps Lock on, A to ' are the white keys from C3, W E T Y U O P the black keys, Z and X shift the octave, C and V change velocity.
 
 ## Use it from an agent
 
-[Wavelength](https://wavelength.run), the music engine for AI agents, plays Wavelength Retro like any other CLAP: a track names the plugin and a preset (`"plugin": "Wavelength Retro", "preset": "Euphoria Lead"`) and renders, with no screen and no DAW. For Claude Desktop, Cursor and other MCP clients, Wavelength's MCP server (`wavelength mcp`) does the same: it lists the presets and parameters, draws a patch card of how a preset sounds, and renders songs. Setup: https://wavelength.run/#mcp. In Claude Code, the Wavelength plugin brings the server and a skill for the whole songwriting process:
+[Wavelength](https://wavelength.run), the music engine for AI agents, plays Wavelength Retro like any other CLAP: a track names the plugin and a preset and renders, with no screen and no DAW. Parameters go by their host names and value text, Era included:
 
+```json
+{"name": "Lead", "plugin": "Wavelength Retro", "preset": "NES Square Lead", "params": {"Era": "100%"}, "notes": [...]}
 ```
-/plugin marketplace add austinginder/wavelength
-/plugin install wavelength@wavelength
-```
+
+`wavelength card "Wavelength Retro" "NES Square Lead"` draws how a preset sounds. For Claude Desktop, Cursor and other MCP clients, Wavelength's MCP server (`wavelength mcp`) does the same; setup at https://wavelength.run/#mcp.
 
 ## Build
 
@@ -54,23 +62,23 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 ninja -C build
 ```
 
-The plugins land in `build/plugins/`: `Wavelength Retro.clap`, `.vst3`, `.component` and `Wavelength Retro.app` (the standalone). For a universal macOS build add `-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"`.
-
-To try them in a DAW, copy them to `~/Library/Audio/Plug-Ins/CLAP`, `VST3` and `Components` (macOS).
+The plugins land in `build/plugins/`: `Wavelength Retro.clap`, `.vst3`, `.component` and `Wavelength Retro.app`. For a universal macOS build add `-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"`. To try them in a DAW, copy them to `~/Library/Audio/Plug-Ins/CLAP`, `VST3` and `Components`.
 
 ## Tools and tests
 
-- `build/wr-render --all --out DIR` renders every factory preset through the plugin's CLAP interface with a test pattern that suits its category (chords for pads, an offbeat line for basses, a 303 line for acid, held chords for arps) and prints peak, RMS, stereo correlation, CPU and NaN counts. `--preset NAME`, `--pattern`, `--set key=text` (e.g. `--set filter.cutoff=800Hz`), `--bpm`, `--bars`.
-- `build/wr-test-state` saves a randomized state, reloads it into a new instance and compares every parameter. `build/wr-test-text` checks that every parameter's value text parses back to the same value, and `build/wr-test-chorus` checks the ensemble chorus.
-- `build/wr-params` prints the parameter table as JSON (the same data the editor gets).
-- `tools/fxtest_time.cpp` and `tools/fxtest_dyn.cpp` test the effects on their own (transparency at mix 0, stability, reverb decay times, gate and pump timing, aliasing, CPU). They aren't CMake targets; each file's header has its compile line.
+- `scripts/check.sh` builds and runs everything below except the browser checks.
+- `build/wr-render --all --out DIR` renders every factory preset through the plugin's CLAP interface with a test pattern that suits its category and prints LUFS, peak, stereo correlation and balance, CPU, tail and NaNs. `--preset NAME`, `--init`, `--pattern lead|bass|pad|keys|brass|pluck|arp|drum|sfx|fx|note`, `--key 69`, `--set key=text` (e.g. `--set era.amount=100%`), `--bpm`, `--bars`, `--no-wav`. `--calibrate` prints the master volume that puts each preset on its category's level (the table in `src/factory_presets.cpp`).
+- `build/wr-test-chips` checks the chips: the NES, Game Boy and AY frequency tables, the volume steps, every oscillator type in tune at Era 0 (the hardware's pitch) and 100% (exact), the tracker's pitch lane, the chip arpeggio and the NES level match.
+- `build/wr-test-state` saves a randomized state, reloads it into a new instance and compares every parameter; `build/wr-test-text` checks every parameter's value text parses back to the same value; `build/wr-test-chorus` checks the Juno chorus.
+- `build/wr-params` prints the parameter table as JSON; `build/wr-params --dev > ui/dev/table.js` refreshes the table and presets the editor's browser preview uses.
+- `tools/fxtest_time.cpp` and `tools/fxtest_dyn.cpp` test the effects on their own (each file's header has its compile line; `check.sh` builds and runs them).
 - `node ui/dev/preview.mjs` screenshots the editor in headless Chromium against `ui/dev/mock.js` and checks its controls (set `PLAYWRIGHT` to Playwright's `index.mjs` if it isn't in `~/node_modules`).
-- `node web/smoke.mjs` renders every factory preset through the browser build and compares it with `wr-render` (see [web/readme.md](web/readme.md)).
-- Validation: the CLAP passes [clap-validator](https://github.com/free-audio/clap-validator) (its two preset-discovery crawl tests deadlock inside the validator itself on any plugin that lists more than one preset; Wavelength and Bitwig read the same presets fine), the AU passes `auval -v aumu WvRt Wvln`, and the VST3 passes [pluginval](https://github.com/Tracktion/pluginval) at strictness 7 with its editor tests. pluginval's current release can't load the AU: its JUCE asks every continuous parameter for billions of value strings because clap-wrapper marks AU parameters "values have strings" (newer JUCE caps this; Logic and GarageBand rely on auval).
+- `node web/smoke.mjs` renders every factory preset through the browser build and compares it with `wr-render`.
+- Validation: the CLAP passes [clap-validator](https://github.com/free-audio/clap-validator) with `-x 'preset-discovery-(crawl|load)'` (those two tests deadlock inside the validator on any plugin listing more than one preset), the AU passes `auval -v aumu WvRt Wvln`, and the VST3 passes [pluginval](https://github.com/Tracktion/pluginval) at strictness 7 with its editor tests.
 
 ## In the browser
 
-`web/` builds the same engine to WebAssembly with Emscripten and wraps the editor page in a small demo: audio in an AudioWorklet, a loop player, the computer keyboard and an on-screen piano, Web MIDI, presets saved in the browser and downloadable as `.wrpreset` files. [web/readme.md](web/readme.md) has the build and how to put it on a site.
+`web/` builds the same engine to WebAssembly with Emscripten and wraps the editor page in a small demo: audio in an AudioWorklet, a loop player, the computer keyboard and an on-screen piano, Web MIDI, presets saved in the browser and downloadable as `.wrpreset` files. [web/readme.md](web/readme.md) has the build.
 
 ## Releases
 
@@ -79,26 +87,30 @@ To try them in a DAW, copy them to `~/Library/Audio/Plug-Ins/CLAP`, `VST3` and `
 ## Layout
 
 - `src/params.*`: the parameter table. Every module reads it: the DSP, the host, presets, state and the editor. IDs are stable once released.
-- `src/dsp/`: oscillators, filters, envelopes, LFOs and small helpers.
-- `src/voice.*`, `src/engine.*`: voices, voice allocation and stealing, mono/legato, the arpeggiator, global LFOs and the effect chain.
-- `src/fx/`: the effects, header-only.
-- `src/presets.*`, `src/factory_presets.cpp`: the preset format, user presets and the factory bank (written in real units: Hz, seconds, labels).
-- `src/plugin.cpp`: the CLAP plugin (params, state, notes and MIDI, transport, preset discovery and loading, the editor bridge). `src/entry.cpp` exports it; clap-wrapper builds the other formats from the same code.
-- `src/gui/editor.*`, `ui/index.html`: the editor. `ui/dev/` runs the page in a browser with a mock of the plugin for development.
-- `web/`: the browser build (`wr_web.cpp` is the C API over the engine; `host.js`, `worklet.js` and `shell.html` are the page) and `cmake/web.cmake` builds it.
+- `src/dsp/chips.hpp`: the chips' waveforms, noise generators, frequency registers, volume steps and output stages. `src/dsp/fm.hpp`: the FM operators and algorithms. `src/dsp/osc.hpp`: the unison oscillator over all types. `src/dsp/filter.hpp`: the filter models.
+- `src/voice.*`, `src/engine.*`: voices, the tracker lanes, voice allocation, mono/legato, the arpeggiator, global LFOs and the effect chain with Era's Modern stages.
+- `src/fx/`: the effects, header-only (`retro.hpp` has Lo-Fi, Tape and the Modern stages).
+- `src/presets.*`, `src/factory_presets.cpp`: the preset format, user presets and the factory bank (written in real units).
+- `src/plugin.cpp`: the CLAP plugin. `src/entry.cpp` exports it; clap-wrapper builds the other formats from the same code.
+- `src/gui/editor.*`, `ui/index.html`: the editor; `ui/dev/` runs it in a browser.
+- `web/`: the browser build.
 
 ## Preset format
 
-A preset is JSON: a name, a category, the four macro names and every parameter by key. Keys that a version doesn't know are ignored, and missing keys take their defaults.
+A preset is JSON: a name, a category, the four macro names and every parameter by key. Unknown keys are ignored and missing keys take their defaults.
 
 ```json
 {"format": "wavelength-retro", "version": 1, "name": "My Lead", "category": "Lead",
- "macros": ["Brightness", "Space", "Detune", "Drive"],
- "params": {"oscA.wave": 0, "oscA.unison": 7, "filter.cutoff": 0.79, "delay.on": 1}}
+ "macros": ["Crunch", "Echo", "Vibrato", "Glide"],
+ "params": {"oscA.type": 4, "oscA.shape": 1, "filter.type": 0, "era.amount": 0}}
 ```
 
-Continuous values are the parameter's published value: real units for linear parameters (dB, percent as 0 to 1), and 0 to 1 positions for curved ones (cutoff, times); `wr-params` lists each parameter's range and mapping.
+Continuous values are the parameter's published value: real units for linear parameters, 0 to 1 positions for curved ones; `wr-params` lists each parameter's range and mapping.
+
+## About the chips
+
+The chips are modelled from their public documentation (register behaviour, frequency formulas, the NES mixer's DAC formulas and output filters, the SID's noise register and waveform logic, the AY's envelope shapes), not from any emulator's code or any ROM. Where the hardware does something analog that isn't documented to the bit (the SID's combined waveforms, the 6581 filter, the Mega Drive's output stage), Retro approximates it and says so.
 
 ## License
 
-MIT, see [license](license). Third-party code is listed in [third_party.md](third_party.md): the Audio Unit also contains Apple's AudioUnitSDK (Apache 2.0), and the release archive carries every licence text.
+MIT, see [license](license). Third-party code is listed in [third_party.md](third_party.md).

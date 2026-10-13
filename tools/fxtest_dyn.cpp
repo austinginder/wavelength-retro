@@ -838,7 +838,7 @@ void chord(Buf& L, Buf& R) {
     }
 }
 
-// Rolling trance bass: off-beat 16ths, A F C G, 8 s at 140 BPM.
+// A rolling bass: off-beat 16ths, A F C G, 8 s at 140 BPM.
 void bassline(Buf& L, Buf& R) {
     int n = int(kSr * 8);
     L.assign(n, 0);

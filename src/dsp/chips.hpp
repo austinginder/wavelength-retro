@@ -310,6 +310,7 @@ struct HardwareStage {
     OnePole hp1, hp2, lp;
     DcBlocker dc;
     int family = -1;
+    float makeup = 1;  // level-match: what the output stage takes from this note (set per control block)
 
     enum Family { None, Nes, Gb, Sid, Psg, FmGenesis_, FmDx_, FmOpl_ };
 
@@ -345,6 +346,16 @@ struct HardwareStage {
 
     void reset() { hp1.reset(); hp2.reset(); lp.reset(); dc.reset(); }
 
+    // The NES's high-passes make low notes much quieter (13 dB on a triangle at A2). Era keeps their thin
+    // tone but gives back the level, by the fundamental's loss to the power beta (about how much of the
+    // type's energy is in the fundamental), so turning Era doesn't jump in loudness.
+    static float levelMatch(int type, float hz) {
+        float beta = type == OscNesTriangle ? 0.9f : type == OscNesPulse ? 0.45f : 0.0f;
+        if (beta <= 0.0f || hz <= 0.0f) return 1.0f;
+        auto hp = [&](float fc) { float r = hz / fc; return r / std::sqrt(1.0f + r * r); };
+        return std::min(std::pow(1.0f / std::max(hp(90.0f) * hp(440.0f), 0.02f), beta), 4.5f);  // at most +13 dB
+    }
+
     static inline float quantize(float x, float levels) { return std::round(x * levels) / levels; }
 
     // hw: 0 = clean, 1 = the hardware
@@ -363,7 +374,7 @@ struct HardwareStage {
             case FmOpl_: y = quantize(clampf(y, -1.0f, 1.0f), 511.0f); break;
             default: break;
         }
-        y = lp.lowpass(hp2.highpass(hp1.highpass(y)));
+        y = lp.lowpass(hp2.highpass(hp1.highpass(y))) * makeup;
         return lerp(x, y, hw);
     }
 };

@@ -331,6 +331,7 @@ void Voice::controlUpdate(const VoiceSettings& s, const GlobalMod& g, int n) {
         int fam = HardwareStage::familyOf(o.type, s.fmStyle);
         hwL[i].configure(fam, sr);
         hwR[i].configure(fam, sr);
+        hwL[i].makeup = hwR[i].makeup = HardwareStage::levelMatch(o.type, float(hz));
     }
     incA = inc[0];
     incB = inc[1];

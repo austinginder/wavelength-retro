@@ -275,7 +275,7 @@ std::vector<FactoryPresetDef> build() {
 
     // The Minimoog: three oscillators, the ladder and glide.
     p.push_back({"Mini Lead", "Lead", {"Brightness", "Space", "Resonance", "Glide"},
-                 osc("oscA", "Saw", 0.8) + osc("oscB", "Saw", 0.7) + oscPitch("oscB", 0, 0, 7) + sub(0.25, "Square") +
+                 osc("oscA", "Saw", 0.8) + osc("oscB", "Saw", 0.7) + oscPitch("oscB", 0, 0, 7) +
                      mono("Legato", 0.06) + filter("Ladder", 1800, 0.35, 0.35, 0.4, 0.2) + fenv(0.0, 0.4, 0.45, 0.3) +
                      amp(0.003, 0.5, 0.9, 0.18) + vibrato(4, 5.5, 0.45, 0.09) + V{{"voice.drift", 0.25}} +
                      brightSpace(1) + mod(5, "Macro 3", "Resonance", 0.45) + mod(6, "Macro 4", "Glide", 0.2) +
@@ -384,10 +384,10 @@ std::vector<FactoryPresetDef> build() {
                      filter("Juno", 520, 0.2, 0.35, 0.4) + fenv(0.0, 0.25, 0.2, 0.15) + amp(0.001, 0.4, 0.75, 0.08) +
                      mod(1, "Macro 1", "Cutoff", 0.4) + mod(2, "Macro 2", "Resonance", 0.4) +
                      mod(3, "Macro 3", "Env Amount", 0.3) + mod(4, "Macro 4", "Sub Level", 0.4) +
-                     V{{"voice.drift", 0.1}} + modernBass(0.3)});
+                     V{{"voice.transpose", 12.0}} + V{{"voice.drift", 0.1}} + modernBass(0.3)});
 
     p.push_back({"Mini Bass", "Bass", {"Brightness", "Resonance", "Snap", "Drive"},
-                 osc("oscA", "Saw", 0.8) + osc("oscB", "Pulse", 0.6) + oscPitch("oscB", -1, 0, 5) +
+                 osc("oscA", "Saw", 0.8) + osc("oscB", "Pulse", 0.6) + oscPitch("oscB", 0, 0, 5) +
                      mono("Mono", 0.0) + filter("Ladder", 380, 0.3, 0.45, 0.4, 0.3) + fenv(0.0, 0.28, 0.2, 0.12) +
                      amp(0.001, 0.4, 0.8, 0.08) + mod(1, "Macro 1", "Cutoff", 0.4) +
                      mod(2, "Macro 2", "Resonance", 0.45) + mod(3, "Macro 3", "Env Amount", 0.3) +
@@ -399,7 +399,7 @@ std::vector<FactoryPresetDef> build() {
                      filter("Ladder", 650, 0.22, 0.35, 0.4, 0.2) + fenv(0.0, 0.22, 0.25, 0.15) +
                      amp(0.001, 0.4, 0.85, 0.08) + pump("1/4", 0.45, 0.5) + mod(1, "Macro 1", "Cutoff", 0.4) +
                      mod(2, "Macro 2", "Pump Depth", 0.5) + mod(3, "Macro 3", "Env Amount", 0.3) +
-                     mod(4, "Macro 4", "Sub Level", 0.4) + era(1.0) + modernBass(0.35)});
+                     mod(4, "Macro 4", "Sub Level", 0.4) + V{{"voice.transpose", 12.0}} + era(1.0) + modernBass(0.35)});
 
     // Modern: the darksynth bass (detuned saws, MS-20 filter, drive).
     p.push_back({"Darksynth Bass", "Bass", {"Brightness", "Growl", "Snap", "Drive"},
@@ -407,7 +407,7 @@ std::vector<FactoryPresetDef> build() {
                      oscPitch("oscB", -1) + filter("MS-20 LP", 700, 0.45, 0.35, 0.4, 0.4) + fenv(0.0, 0.3, 0.3, 0.2) +
                      amp(0.001, 0.5, 0.85, 0.1) + dist("Tube", 0.35, 0.45, 0.7) + mod(1, "Macro 1", "Cutoff", 0.4) +
                      mod(2, "Macro 2", "Resonance", 0.3) + mod(3, "Macro 3", "Env Amount", 0.3) +
-                     mod(4, "Macro 4", "Dist Drive", 0.5) + mono("Mono", 0.0) + era(1.0) + modernBass(0.4)});
+                     mod(4, "Macro 4", "Dist Drive", 0.5) + mono("Mono", 0.0) + V{{"voice.transpose", 12.0}} + era(1.0) + modernBass(0.4)});
 
     // Modern: the triangle bass with a sub under it and the attack of a pulse on top.
     p.push_back({"Neon Chip Bass", "Bass", {"Crunch", "Pump", "Glide", "Pluck"},
@@ -424,7 +424,7 @@ std::vector<FactoryPresetDef> build() {
 
     // The Juno-60 string patch: saw and sub through the IR3109, chorus I.
     p.push_back({"Juno Strings", "Pad", {"Brightness", "Space", "Chorus", "Attack"},
-                 osc("oscA", "Saw", 0.8) + sub(0.25, "Square") + filter("Juno", 3400, 0.1, 0.1, 0.3) +
+                 osc("oscA", "Saw", 0.8) + filter("Juno", 3400, 0.1, 0.1, 0.3) +
                      fenv(0.4, 1.5, 0.7, 0.8) + amp(0.35, 1.0, 0.9, 0.9) + junoChorus(1, 0.5) +
                      hall(0.7, 3.2, 0.0) + brightSpace(1) + mod(5, "Macro 3", "Chorus Mix", 0.4) +
                      mod(6, "Macro 4", "Amp Attack", 0.4) + V{{"voice.drift", 0.15}} + modernSynth(0.45)});
@@ -486,7 +486,7 @@ std::vector<FactoryPresetDef> build() {
     p.push_back({"DX Glass Pad", "Pad", {"Shine", "Space", "Motion", "Attack"},
                  osc("oscA", "FM", 0.85) + fm(5, 0.0, "DX") + op(1, 3, 0.55, 0.3, 2.5, 0.35, 1.5, 0.3, 0.1667) +
                      op(2, 1, 0.95, 0.4, 3.0, 0.85, 2.0, 0.2) + op(3, 2, 0.45, 0.8, 3.0, 0.4, 2.0, 0.3) +
-                     op(4, 1, 0.8, 0.6, 3.0, 0.8, 2.2, 0.2) + opDetune(4, 7) + noFilter() + amp(0.2, 2.0, 1.0, 2.2) +
+                     op(4, 1, 0.68, 0.6, 3.0, 0.8, 2.2, 0.2) + opDetune(4, 4) + noFilter() + amp(0.2, 2.0, 1.0, 2.2) +
                      chorus(0.3, 0.45, 0.35) + hall(0.85, 5.0, 0.0) + mod(1, "Macro 1", "Op 1 Level", 0.2) +
                      mod(2, "Macro 2", "Reverb Mix", 0.4) +
                      V{{"lfo2.shape", "Sine"}, {"lfo2.sync", "Off"}, {"lfo2.rate", 0.2}, {"lfo2.retrig", "Off"}} +
@@ -549,9 +549,9 @@ std::vector<FactoryPresetDef> build() {
 
     // An FM organ: four carriers at drawbar ratios on an AdLib card's waves.
     p.push_back({"AdLib Organ", "Keys", {"Drawbars", "Space", "Vibrato", "Click"},
-                 osc("oscA", "FM", 0.85) + fm(8, 0.0, "OPL") + op(1, 0, 0.75, 0.003, 1, 1.0, 0.06, 0.0) +
-                     op(2, 1, 0.9, 0.003, 1, 1.0, 0.06, 0.0) + op(3, 2, 0.75, 0.003, 1, 1.0, 0.06, 0.0, 0, "Abs Sine") +
-                     op(4, 3, 0.6, 0.003, 0.15, 0.6, 0.06, 0.0) + noFilter() + chipVoice(0.2) +
+                 osc("oscA", "FM", 0.85) + fm(8, 0.0, "OPL") + op(1, 1, 0.9, 0.003, 1, 1.0, 0.06, 0.0) +
+                     op(2, 2, 0.8, 0.003, 1, 1.0, 0.06, 0.0) + op(3, 3, 0.7, 0.003, 1, 1.0, 0.06, 0.0, 0, "Abs Sine") +
+                     op(4, 4, 0.6, 0.003, 0.15, 0.6, 0.06, 0.0) + noFilter() + chipVoice(0.2) +
                      amp(0.003, 1.0, 1.0, 0.06) + vibrato(3, 6.5, 0.0, 0.045) + mod(1, "Macro 1", "Op 3 Level", 0.2) +
                      mod(2, "Macro 2", "Reverb Mix", 0.35) + mod(4, "Macro 3", "LFO 1 Depth", 0.75) + V{{"macro3", 0.5}} +
                      mod(5, "Macro 4", "Op 4 Level", 0.3) + hall(0.5, 1.6, 0.0) + modernSynth(0.4)});
@@ -586,7 +586,7 @@ std::vector<FactoryPresetDef> build() {
 
     // The Jupiter-8 brass: the filter swells in with a slower attack than the amp.
     p.push_back({"Jupiter Brass", "Brass", {"Brightness", "Space", "Swell", "Detune"},
-                 osc("oscA", "Saw", 0.8) + osc("oscB", "Saw", 0.7) + oscPitch("oscB", 0, 0, -7) + sub(0.15, "Square") +
+                 osc("oscA", "Saw", 0.8) + osc("oscB", "Saw", 0.7) + oscPitch("oscB", 0, 0, -7) +
                      filter("Ladder", 900, 0.15, 0.45, 0.4) + fenv(0.08, 0.7, 0.5, 0.35) + amp(0.03, 0.5, 0.9, 0.3) +
                      chorus(0.4, 0.4, 0.25) + hall(0.65, 2.5, 0.0) + brightSpace(1) +
                      mod(5, "Macro 3", "Amp Attack", 0.1) + mod(6, "Macro 4", "Osc B Pitch", 0.06) +
@@ -614,7 +614,7 @@ std::vector<FactoryPresetDef> build() {
     // Modern: stacked brass for a stadium chorus.
     p.push_back({"Stadium Brass", "Brass", {"Brightness", "Space", "Detune", "Swell"},
                  osc("oscA", "Saw", 0.8) + unison("oscA", 5, 0.18, 0.7, 0.8) + osc("oscB", "Pulse", 0.5) +
-                     oscSet("oscB", "pw", 0.25) + oscPitch("oscB", -1) + filter("Juno", 1100, 0.15, 0.45, 0.4) +
+                     oscSet("oscB", "pw", 0.25) + oscPitch("oscB", 0, 0, -6) + filter("Juno", 1100, 0.15, 0.45, 0.4) +
                      fenv(0.04, 0.6, 0.55, 0.35) + amp(0.02, 0.5, 0.9, 0.35) + junoChorus(1, 0.3) +
                      pingPong("1/4 D", 0.25, 0.12, 0.5) + hall(0.8, 3.0, 0.2) + brightSpace(1) +
                      mod(5, "Macro 3", "Osc A Detune", 0.4) + mod(6, "Macro 4", "Amp Attack", 0.15) + era(0.9) +
@@ -638,7 +638,7 @@ std::vector<FactoryPresetDef> build() {
 
     // The synthwave arpeggio pluck: saw and sub, filter snapping shut, Juno chorus.
     p.push_back({"Juno Pluck", "Pluck", {"Brightness", "Space", "Snap", "Chorus"},
-                 osc("oscA", "Saw", 0.8) + sub(0.3, "Square") + filter("Juno", 700, 0.25, 0.5, 0.4) +
+                 osc("oscA", "Saw", 0.8) + filter("Juno", 700, 0.25, 0.5, 0.4) +
                      fenv(0.0, 0.22, 0.0, 0.2) + amp(0.001, 0.5, 0.0, 0.25) + junoChorus(1, 0.4) +
                      pingPong("1/8 D", 0.3, 0.0, 0.3) + hall(0.6, 2.0, 0.0) + brightSpace(1) +
                      mod(5, "Macro 3", "Env Amount", 0.3) + mod(6, "Macro 4", "Chorus Mix", 0.4) +
@@ -851,9 +851,9 @@ std::vector<FactoryPresetDef> build() {
 const std::vector<std::pair<const char*, double>>& levels() {
     static const std::vector<std::pair<const char*, double>> table = {
         {"Init", -4.5},
-        {"NES Square Lead", -7.5},
+        {"NES Square Lead", -8.0},
         {"NES Thin Lead", -8.0},
-        {"NES Echo Lead", -8.0},
+        {"NES Echo Lead", -9.0},
         {"GB Pulse Lead", -8.0},
         {"GB Wave Lead", -8.5},
         {"C64 Hubbard Lead", -7.5},
@@ -862,48 +862,48 @@ const std::vector<std::pair<const char*, double>>& levels() {
         {"AY Square Lead", -8.0},
         {"Genesis Lead", -3.0},
         {"AdLib Lead", 2.5},
-        {"Mini Lead", -6.0},
+        {"Mini Lead", -5.5},
         {"Sync Lead", -4.0},
         {"MS Screamer", -8.5},
         {"Neon Pulse Lead", -7.0},
         {"Outrun Lead", -4.5},
-        {"NES Triangle Bass", -5.0},
-        {"NES Pulse Bass", -5.5},
+        {"NES Triangle Bass", -7.0},
+        {"NES Pulse Bass", -6.5},
         {"GB Wave Bass", -4.0},
         {"C64 Filter Bass", -8.5},
         {"AY Buzz Bass", -2.0},
         {"Genesis Slap Bass", -2.5},
         {"DX Lately Bass", -2.5},
-        {"Juno Bass", -4.5},
-        {"Mini Bass", -5.5},
-        {"Night Drive Bass", -3.5},
-        {"Darksynth Bass", -4.0},
+        {"Juno Bass", -5.5},
+        {"Mini Bass", -6.5},
+        {"Night Drive Bass", -4.0},
+        {"Darksynth Bass", -5.0},
         {"Neon Chip Bass", -4.5},
-        {"Juno Strings", -11.0},
+        {"Juno Strings", -10.5},
         {"Juno Pad", -13.5},
         {"Jupiter Pad", -11.0},
         {"OB Pad", -15.0},
         {"Solina Strings", -10.5},
         {"CS Vangelis Pad", -15.5},
         {"C64 Sweep Pad", -14.5},
-        {"DX Glass Pad", -7.0},
+        {"DX Glass Pad", -6.5},
         {"Cassette Choir", -5.0},
         {"Bit Pad", -12.5},
         {"Sunset Pad", -10.5},
         {"Vapor Pad", -9.5},
         {"DX Tine EP", -3.0},
         {"DX Bells", -0.5},
-        {"AdLib Organ", -3.5},
+        {"AdLib Organ", -4.5},
         {"GB Pocket Piano", -6.5},
         {"Vapor EP", -4.0},
         {"OB Jump Brass", -11.0},
-        {"Jupiter Brass", -9.5},
+        {"Jupiter Brass", -9.0},
         {"CS Blade Brass", -13.5},
         {"Genesis Brass", -10.5},
-        {"Stadium Brass", -9.5},
+        {"Stadium Brass", -10.0},
         {"NES Pluck", -7.0},
         {"C64 Pluck", -4.5},
-        {"Juno Pluck", -1.5},
+        {"Juno Pluck", -0.0},
         {"FM Kalimba", 1.5},
         {"Neon Pluck", -6.0},
         {"NES Chord Arp", -6.0},

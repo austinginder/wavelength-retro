@@ -138,7 +138,7 @@ private:
     Lfo lfo[2];
     Rng rng;
     OnePole noiseTone, noiseToneR;
-    float subPhase = 0;
+    float subPhase = 0, weightPhase = 0;  // weight: Modern's Sub, a sine at the note itself
 
     float velocity = 1, pressure = 0, random = 0;
     float accent = 0;
@@ -158,6 +158,7 @@ private:
     float panL = 1, panR = 1, panLPrev = 1, panRPrev = 1;
     float levelA = 0, levelB = 0, levelAPrev = 0, levelBPrev = 0;
     float subLvl = 0, subLvlPrev = 0, noiseLvl = 0, noiseLvlPrev = 0;
+    float weightLvl = 0, weightLvlPrev = 0, incWeight = 0;
     float fmAmt = 0, fmPrev = 0, ringAmt = 0;
     float seqLevel = 1, seqLevelPrev = 1;
     float incA = 0, incB = 0, incSub = 0;

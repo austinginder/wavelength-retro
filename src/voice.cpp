@@ -71,7 +71,7 @@ void Voice::start(int k, int ch, int32_t id, float vel, float glideFrom, const V
         if (s.lfo[i].retrig) lfo[i].restart(0);
     }
     if (!wasActive) {
-        subPhase = 0;
+        subPhase = weightPhase = 0;
         filterL.reset();
         filterR.reset();
         noiseTone.reset();
@@ -96,6 +96,7 @@ void Voice::start(int k, int ch, int32_t id, float vel, float glideFrom, const V
     levelBPrev = levelB;
     subLvlPrev = subLvl;
     noiseLvlPrev = noiseLvl;
+    weightLvlPrev = weightLvl;
     fmPrev = fmAmt;
     seqLevelPrev = seqLevel;
     counter = 0;
@@ -336,6 +337,7 @@ void Voice::controlUpdate(const VoiceSettings& s, const GlobalMod& g, int n) {
     incA = inc[0];
     incB = inc[1];
     incSub = std::min(noteToHz(note - 12.0f * float(s.subOctave)) / sr, 0.49f);  // like the main oscillators
+    incWeight = std::min(noteToHz(note) / sr, 0.49f);
 
     levelAPrev = levelA;
     levelBPrev = levelB;
@@ -344,9 +346,12 @@ void Voice::controlUpdate(const VoiceSettings& s, const GlobalMod& g, int n) {
     fmPrev = fmAmt;
     levelA = s.osc[0].on ? clampf(s.osc[0].level + mods[DstOscALevel], 0.0f, 1.0f) : 0.0f;
     levelB = s.osc[1].on ? clampf(s.osc[1].level + mods[DstOscBLevel], 0.0f, 1.0f) : 0.0f;
-    // Modern's sub layer: an octave down under bass and mid notes, fading out above C5
-    float modernSub = s.modernSub * s.era * 0.6f * clampf((84.0f - float(key)) / 24.0f, 0.0f, 1.0f);
-    subLvl = clampf(s.subLevel + mods[DstSubLevel] + modernSub, 0.0f, 1.0f);
+    // Modern's Sub: weight under low notes, a sine at the note itself (so the pitch doesn't move), full
+    // up to C3 and gone by C5
+    weightLvlPrev = weightLvl;
+    weightLvl = s.modernSub * s.era * 0.7f * clampf((72.0f - float(key)) / 24.0f + 1.0f, 0.0f, 1.0f) *
+                clampf((84.0f - float(key)) / 12.0f, 0.0f, 1.0f);
+    subLvl = clampf(s.subLevel + mods[DstSubLevel], 0.0f, 1.0f);
     noiseLvl = clampf(s.noiseLevel + mods[DstNoiseLevel], 0.0f, 1.0f);
     float fm = clampf(s.fm + mods[DstFM], 0.0f, 1.0f);
     fmAmt = s.osc[0].on && s.osc[1].on ? fm * fm * 1.2f : 0.0f;  // up to ~7.5 rad of phase deviation
@@ -444,6 +449,12 @@ bool Voice::render(float* outL, float* outR, int n, const VoiceSettings& s, cons
                 }
             }
             float la = lerp(levelAPrev, levelA, t), lb = lerp(levelBPrev, levelB, t);
+            float wl = lerp(weightLvlPrev, weightLvl, t), weight = 0;
+            if (wl > 0.0001f) {
+                weight = fastSin(weightPhase) * wl;
+                weightPhase += incWeight;
+                if (weightPhase >= 1.0f) weightPhase -= 1.0f;
+            }
             float sl = lerp(subLvlPrev, subLvl, t), nl = lerp(noiseLvlPrev, noiseLvl, t);
             float sub = 0;
             if (sl > 0.0001f) {
@@ -465,8 +476,8 @@ bool Voice::render(float* outL, float* outR, int n, const VoiceSettings& s, cons
                 noiseR = noiseToneR.lowpass(0.5f * n1 + 0.866f * n2) * nl * 1.4f;
             }
             const bool pre = !s.noisePost;
-            float inL = (aL * la + bL * lb + sub + (pre ? noiseL : 0.0f)) * kMixHeadroom;
-            float inR = (aR * la + bR * lb + sub + (pre ? noiseR : 0.0f)) * kMixHeadroom;
+            float inL = (aL * la + bL * lb + sub + weight + (pre ? noiseL : 0.0f)) * kMixHeadroom;
+            float inR = (aR * la + bR * lb + sub + weight + (pre ? noiseR : 0.0f)) * kMixHeadroom;
 
             float yL, yR;
             if (ftype == FltVowel) {

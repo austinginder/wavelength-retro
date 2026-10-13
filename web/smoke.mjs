@@ -12,7 +12,7 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const args = process.argv.slice(2);
 const only = args.includes('--preset') ? args[args.indexOf('--preset') + 1] : null;
 const native = !args.includes('--no-native') && fs.existsSync(path.join(root, 'build/wr-render'));
-const SR = 48000, BPM = 140, BARS = 4, BLOCK = 128;
+const SR = 48000, BPM = 120, BARS = 4, BLOCK = 128;
 
 const bytes = fs.readFileSync(path.join(root, 'build-web/wr.wasm'));
 const module = new WebAssembly.Module(bytes);
@@ -42,14 +42,15 @@ const text = (ptr) => {
 const presets = JSON.parse(text(controller.wr_presets_json()));
 const count = controller.wr_param_count();
 
-const kindFor = { Pad: 'pad', Gate: 'gate', Bass: 'bass', Acid: 'acid', Pluck: 'pluck', Arp: 'arp', Stab: 'stab', FX: 'fx', Keys: 'keys' };
+const kindFor = { Pad: 'pad', Bass: 'bass', Keys: 'keys', Brass: 'brass', Pluck: 'pluck', Arp: 'arp', Drums: 'drum', FX: 'sfx' };
 
 let nativeRows = {};
 if (native) {
-  const out = execFileSync(path.join(root, 'build/wr-render'), ['--all', '--bpm', String(BPM), '--bars', String(BARS)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  const out = execFileSync(path.join(root, 'build/wr-render'), ['--all', '--no-wav', '--bpm', String(BPM), '--bars', String(BARS)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   for (const line of out.split('\n').slice(1)) {
-    const m = line.match(/^(.{28}) \S+\s+\S+\s+(-?[\d.]+|-inf)\s+(-?[\d.]+|-inf)\s+(-?[\d.]+)\s+([\d.]+)/);
-    if (m) nativeRows[m[1].trim()] = { peak: +m[2], rms: +m[3], corr: +m[4], cpu: +m[5] };
+    // preset, cat, pattern, LUFS, peak, corr, balance, cpu, tail, nan, rms
+    const m = line.match(/^(.{26}) \S+\s+\S+\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+[-+][\d.]+\s+([\d.]+)\s+-?[\d.]+\s+\d+\s+(-?[\d.]+)/);
+    if (m) nativeRows[m[1].trim()] = { lufs: +m[2], peak: +m[3], corr: +m[4], cpu: +m[5], rms: +m[6] };
   }
 }
 
@@ -61,7 +62,7 @@ for (const p of presets) {
   controller.wr_load_preset(p.index);
   const values = new Float64Array(controller.memory.buffer, controller.wr_values(), count).slice();
   const proc = new Processor({ processorOptions: { bytes, values } });
-  const kind = p.name === 'Rolling Bass' ? 'rolling' : p.name === 'Laser Zap' ? 'stab' : kindFor[p.category] || 'lead';
+  const kind = p.name === 'Neon Riser' ? 'fx' : kindFor[p.category] || 'lead';
   proc.message({ t: 'kick', on: false });
   proc.message({ t: 'bpm', bpm: BPM });
   proc.message({ t: 'loop', kind });

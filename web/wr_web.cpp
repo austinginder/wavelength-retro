@@ -83,7 +83,7 @@ EMSCRIPTEN_KEEPALIVE int wr_param_count() { return int(paramCount()); }
 EMSCRIPTEN_KEEPALIVE int wr_factory_count() { return int(factoryPresets().size()); }
 EMSCRIPTEN_KEEPALIVE const char* wr_version() { return WR_VERSION; }
 
-// Main-thread side: what the editor's wt* functions return --------------------------------------
+// Main-thread side: what the editor's wr* functions return --------------------------------------
 
 EMSCRIPTEN_KEEPALIVE const char* wr_params_json() { return give(paramsJson(&web().store)); }
 
@@ -264,14 +264,14 @@ EMSCRIPTEN_KEEPALIVE float* wr_end_block(int frames) {
 }
 EMSCRIPTEN_KEEPALIVE float* wr_out_right() { return web().outR.data(); }
 
-// Meters since the last call: peak L, peak R, limiter reduction in dB, gate step, voices.
+// Meters since the last call: peak L, peak R, limiter reduction in dB, tracker step, voices.
 EMSCRIPTEN_KEEPALIVE float* wr_meters() {
     auto& w = web();
     if (auto& e = w.engine) {
         w.meters[0] = e->meterL.exchange(0, std::memory_order_relaxed);
         w.meters[1] = e->meterR.exchange(0, std::memory_order_relaxed);
         w.meters[2] = e->limiterDb.exchange(0, std::memory_order_relaxed);
-        w.meters[3] = float(e->gateStep.load(std::memory_order_relaxed));
+        w.meters[3] = float(e->seqStep.load(std::memory_order_relaxed));
         w.meters[4] = float(e->voiceCount.load(std::memory_order_relaxed));
     }
     return w.meters;

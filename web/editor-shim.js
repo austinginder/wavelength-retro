@@ -1,5 +1,5 @@
 // Loaded at the top of the browser demo's copy of ui/index.html (the plugin's editor, unchanged).
-// Defines the wt* functions the plugin binds natively, answered by the demo page around this frame
+// Defines the wr* functions the plugin binds natively, answered by the demo page around this frame
 // (web/host.js, window.parent.wrHost). Results go back as JSON text, parsed by the editor itself.
 (function () {
   'use strict';

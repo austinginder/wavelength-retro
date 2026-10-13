@@ -36,7 +36,7 @@ function wasiImports(module, memory) {
 }
 
 // The loop player's patterns: the same ones tools/render.cpp plays for each preset category.
-// Four bars of A minor - F - C - G, the trance progression (risers get eight bars).
+// Four bars of A minor - F - C - G (risers get eight bars).
 var ROOTS = [45, 41, 48, 43];
 var CHORDS = [[57, 60, 64, 69], [57, 60, 65, 69], [55, 60, 64, 67], [55, 59, 62, 67]];
 
@@ -44,35 +44,34 @@ function pattern(kind) {
   var notes = [], bars = kind === 'fx' ? 8 : 4;
   function add(start, length, key, vel) { notes.push({ start: start, length: length, key: key, vel: vel }); }
   for (var bar = 0; bar < bars; bar++) {
-    var b = bar % 4, t0 = bar * 4, s, beat;
-    if (kind === 'pad' || kind === 'gate') {
+    var b = bar % 4, t0 = bar * 4, s, beat, e;
+    if (kind === 'pad') {
       CHORDS[b].forEach(function (k) { add(t0, 3.9, k, 0.8); });
-    } else if (kind === 'stab') {
-      for (beat = 0; beat < 4; beat++) CHORDS[b].forEach(function (k) { add(t0 + beat + 0.5, 0.25, k + 12, 0.9); });
     } else if (kind === 'keys') {
       for (beat = 0; beat < 4; beat += 2) CHORDS[b].forEach(function (k) { add(t0 + beat, 1.8, k, 0.75); });
-    } else if (kind === 'bass') {
-      for (beat = 0; beat < 4; beat++) add(t0 + beat + 0.5, 0.4, ROOTS[b], 0.9);
-    } else if (kind === 'rolling') {
-      for (s = 0; s < 16; s++) if (s % 4 !== 0) add(t0 + s * 0.25, 0.2, ROOTS[b], s % 4 === 2 ? 0.95 : 0.8);
-    } else if (kind === 'acid') {
-      var line = [0, 0, 12, 0, 3, 0, 15, 12, 0, 7, 0, 10, 12, 0, 3, 5];
-      var slide = [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1];
-      var accent = [1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0];
-      for (s = 0; s < 16; s++) add(t0 + s * 0.25, slide[s] ? 0.3 : 0.15, ROOTS[b] + 12 + line[s], accent[s] ? 1 : 0.7);
+    } else if (kind === 'brass') {  // a stab on the one and a push on the and of two
+      CHORDS[b].forEach(function (k) { add(t0, 0.75, k, 0.9); });
+      CHORDS[b].forEach(function (k) { add(t0 + 1.5, 1.5, k, 0.85); });
+    } else if (kind === 'bass') {  // driving eighths, an octave jump on the last
+      for (e = 0; e < 8; e++) add(t0 + e * 0.5, 0.4, ROOTS[b] + (e === 7 ? 12 : 0), e % 2 ? 0.75 : 0.9);
     } else if (kind === 'pluck') {
       var order = [0, 1, 2, 3, 2, 1, 3, 1];
       for (s = 0; s < 16; s++) add(t0 + s * 0.25, 0.2, CHORDS[b][order[s % 8]] + 12, 0.85);
-    } else if (kind === 'arp') {  // held chords: the preset's own arpeggiator plays them
+    } else if (kind === 'arp') {  // held chords: the preset's own arpeggiator or tracker plays them
       CHORDS[b].forEach(function (k) { add(t0, 3.95, k, 0.85); });
+    } else if (kind === 'drum') {  // the sound alone, on quarters with an accent on the backbeat
+      for (beat = 0; beat < 4; beat++) add(t0 + beat, 0.25, 60, beat % 2 ? 0.95 : 0.8);
+    } else if (kind === 'sfx') {  // a short effect twice a bar
+      add(t0, 0.5, 72, 0.9);
+      add(t0 + 2, 0.5, 67, 0.9);
     } else if (kind === 'fx') {
       if (bar === 0) add(0, bars * 4 - 0.5, 60, 0.9);
-    } else {  // lead: an anthem hook in A minor scale degrees from each chord's root
-      var scale = [57, 59, 60, 62, 64, 65, 67], rootDegree = [0, 5, 2, 6], hook = [7, 4, 2, 4, 7, 9, 8, 6];
+    } else {  // lead: a hook in A minor scale degrees from each chord's root
+      var scale = [69, 71, 72, 74, 76, 77, 79], rootDegree = [0, 5, 2, 6], hook = [0, 2, 4, 2, 0, 4, 3, 1];
       var len = [0.75, 0.75, 0.5, 0.5, 0.75, 0.75, 0.5, 0.5], t = t0;
       for (var i = 0; i < 8; i++) {
         var d = rootDegree[b] + hook[i] - (rootDegree[b] >= 5 ? 7 : 0);
-        var key = scale[((d % 7) + 7) % 7] + 12 * (d >= 0 ? Math.floor(d / 7) : -Math.floor((6 - d) / 7));
+        var key = scale[((d % 7) + 7) % 7] + 12 * (d >= 0 ? Math.floor(d / 7) : -Math.floor((6 - d) / 7)) - 12;
         add(t, len[i] * 0.95, key, 0.9);
         t += len[i];
       }
@@ -89,7 +88,7 @@ function softClip(x, n) {
   }
 }
 
-class TranceProcessor extends AudioWorkletProcessor {
+class RetroProcessor extends AudioWorkletProcessor {
   constructor(options) {
     super();
     var o = options.processorOptions, self = this;
@@ -201,7 +200,7 @@ class TranceProcessor extends AudioWorkletProcessor {
     var m = new Float32Array(this.memory.buffer, w.wr_meters(), 5), p = this.peak;
     p[0] = Math.max(p[0], m[0]); p[1] = Math.max(p[1], m[1]); p[2] = Math.max(p[2], m[2]);
     if (++this.blocks % 6 === 0) {
-      this.port.postMessage({ l: p[0], r: p[1], limit: p[2], gate: m[3], voices: m[4] });
+      this.port.postMessage({ l: p[0], r: p[1], limit: p[2], seq: m[3], voices: m[4] });
       p[0] = p[1] = p[2] = 0;
     }
     return true;
@@ -227,4 +226,4 @@ class TranceProcessor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('wavelength-retro', TranceProcessor);
+registerProcessor('wavelength-retro', RetroProcessor);

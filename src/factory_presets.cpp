@@ -88,11 +88,6 @@ V pingPong(const char* div, double feedback, double mix, double duck = 0.3, doub
             {"delay.divR", div},      {"delay.feedback", feedback}, {"delay.mix", mix},      {"delay.duck", duck},
             {"delay.highCut", highCut}, {"delay.lowCut", lowCut}};
 }
-V stereoDelay(const char* divL, const char* divR, double feedback, double mix, double duck = 0.3) {
-    return {{"delay.on", "On"},       {"delay.mode", "Stereo"},     {"delay.sync", "On"}, {"delay.divL", divL},
-            {"delay.divR", divR},     {"delay.feedback", feedback}, {"delay.mix", mix},   {"delay.duck", duck},
-            {"delay.highCut", 4500.0}, {"delay.lowCut", 300.0}};
-}
 // the chip echo: a game repeating the part on a quieter channel (mono, unfiltered)
 V chipEcho(const char* div, double feedback, double mix) {
     return {{"delay.on", "On"},        {"delay.mode", "Mono"},       {"delay.sync", "On"},  {"delay.divL", div},

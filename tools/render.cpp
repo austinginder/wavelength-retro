@@ -356,8 +356,8 @@ int main(int argc, char** argv) {
         presets[0].category = "Lead";
         all = true;
     }
-    std::printf("%-26s %-6s %-6s %7s %7s %6s %6s %5s %7s %4s\n", "preset", "cat", "patt", "LUFS", "peak", "corr", "bal",
-                "cpu%", "tail dB", "nan");
+    std::printf("%-26s %-6s %-6s %7s %7s %6s %6s %5s %7s %4s %7s\n", "preset", "cat", "patt", "LUFS", "peak", "corr", "bal",
+                "cpu%", "tail dB", "nan", "rms");
     int failures = 0;
     for (size_t idx = 0; idx < presets.size(); ++idx) {
         wr::Preset p = presets[idx];
@@ -377,9 +377,9 @@ int main(int argc, char** argv) {
         auto r = renderPreset(p, kind, bpm, bars, sr, block, wav);
         bool bad = r.nans > 0 || r.peakDb > -0.1 || r.rmsDb < -50;
         failures += bad;
-        std::printf("%-26s %-6s %-6s %7.1f %7.1f %6.2f %+6.1f %5.1f %7.1f %4d%s\n", p.name.substr(0, 26).c_str(),
+        std::printf("%-26s %-6s %-6s %7.1f %7.1f %6.2f %+6.1f %5.1f %7.1f %4d %7.2f%s\n", p.name.substr(0, 26).c_str(),
                     p.category.substr(0, 6).c_str(), kind.substr(0, 6).c_str(), r.lufs, r.peakDb, r.correlation,
-                    r.balanceDb, r.cpuRealtime * 100, r.tailDb, r.nans, bad ? "  <-- check" : "");
+                    r.balanceDb, r.cpuRealtime * 100, r.tailDb, r.nans, r.rmsDb, bad ? "  <-- check" : "");
         if (calibrate) {
             int vi = wr::paramIndexByKey("master.volume");
             double vol = wr::paramDefs()[vi].def;

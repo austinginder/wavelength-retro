@@ -105,7 +105,7 @@
   }
 
   /* ================================================================ what the editor asks */
-  var meter = { l: 0, r: 0, limit: 0, gate: -1, voices: 0 };
+  var meter = { l: 0, r: 0, limit: 0, seq: -1, voices: 0 };
   var presetsGen = 0;  // bumped when the user presets change, so the editor fetches the list again
   var api = {
     call: function (name, args) {
@@ -120,7 +120,7 @@
         case 'wrPoll': {
           var poll = JSON.parse(text(w.wr_poll_json()));
           poll.meter = { l: meter.l, r: meter.r, limit: meter.limit };
-          poll.gateStep = meter.gate;
+          poll.seqStep = meter.seq;
           poll.voices = meter.voices;
           poll.presetsGen = presetsGen;
           meter.l = meter.r = meter.limit = 0;
@@ -182,7 +182,7 @@
   function importPresets(files) {
     if (!w || !files || !files.length) return;
     Array.prototype.forEach.call(files, function (file) {
-      if (!/\.(wtpreset|json)$/i.test(file.name) || file.size > 1 << 20) return;
+      if (!/\.(wrpreset|json)$/i.test(file.name) || file.size > 1 << 20) return;
       file.text().then(function (json) {
         var preset;
         try { preset = JSON.parse(json); } catch (e) { setStatus('“' + file.name + '” is not a preset file', 'err'); return; }
@@ -226,7 +226,7 @@
       node.port.onmessage = function (e) {
         var m = e.data;
         meter.l = Math.max(meter.l, m.l); meter.r = Math.max(meter.r, m.r); meter.limit = Math.max(meter.limit, m.limit);
-        meter.gate = m.gate; meter.voices = m.voices;
+        meter.seq = m.seq; meter.voices = m.voices;
       };
       node.onprocessorerror = function () { setStatus('The synth stopped with an error. Reload the page to start it again.', 'err'); };
       node.connect(ctx.destination);
@@ -405,13 +405,12 @@
   }
 
   /* ================================================================ loop player */
-  var KIND = { Pad: 'pad', Gate: 'gate', Bass: 'bass', Acid: 'acid', Pluck: 'pluck', Arp: 'arp', Stab: 'stab', FX: 'fx', Keys: 'keys' };
-  var loop = { playing: false, bpm: 138, kick: true };
+  var KIND = { Pad: 'pad', Bass: 'bass', Keys: 'keys', Brass: 'brass', Pluck: 'pluck', Arp: 'arp', Drums: 'drum', FX: 'sfx' };
+  var loop = { playing: false, bpm: 120, kick: true };
   function loopKind() {
     var chosen = $('kind').value;
     if (chosen !== 'auto') return chosen;
-    if (current.name === 'Rolling Bass') return 'rolling';
-    if (current.name === 'Laser Zap') return 'stab';
+    if (current.name === 'Neon Riser') return 'fx';
     return KIND[current.category] || 'lead';
   }
   function setLoopButton(on) {

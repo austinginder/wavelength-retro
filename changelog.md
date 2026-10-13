@@ -13,7 +13,7 @@ The first version: a retro synthesizer as a CLAP, VST3, Audio Unit (AUv2) and st
 - Tracker: per-note pitch, shape and level sequences stepped at a frame rate or a tempo division, with loop points.
 - The chip arpeggio (Arp Retrig off): one note stepping through the held chord without restarting its envelopes; arp rates in Hz.
 - Effects: Lo-Fi (bit depth and sample-and-hold rate), Tape (wow, flutter, age, hiss), gated reverb, the Juno chorus and a string machine's ensemble, alongside distortion, phaser, delay, hall reverb, EQ, pump and the output limiter.
-- 77 factory presets in Lead, Bass, Pad, Keys, Brass, Pluck, Arp, Drums and FX, levelled per category and across Era, checked to sound at the written note.
+- 76 factory presets in Lead, Bass, Pad, Keys, Brass, Pluck, Arp, Drums and FX, levelled per category and across Era, checked to sound at the written note.
 - An editor with Era in the top bar, oscillator displays that draw each chip's waveform, and FM (with the algorithm drawn), Tracker, Era, Arp and Matrix tabs.
 - Tests: `wr-test-chips` (frequency tables, volume steps, every type in tune at Era 0 and 100%, the tracker, the chip arpeggio, the NES level match), `wr-test-editor` (everything the editor reads parses as JSON, under a decimal-comma locale too), `wr-test-arp` (the arp's first steps on a chord, on and off whole samples) and `scripts/check.sh`.
 

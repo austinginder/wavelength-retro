@@ -161,6 +161,7 @@ private:
     std::vector<Held> heldScratch;
     std::vector<int> keyScratch;
     int arpIndex = 0, arpDirection = 1;
+    int arpLastKey = -1;  // the last key the arp played, so a changed chord carries on after it
     uint64_t arpStepCount = 0;
     double arpNextBeat = -1;           // next step boundary, -1 = idle
     struct ArpSounding { int key; double offBeat; };

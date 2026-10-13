@@ -459,6 +459,7 @@ void Engine::arpKeyDown(int key, float velocity) {
         arpIndex = 0;
         arpDirection = 1;
         arpStepCount = 0;
+        arpLastKey = -1;
         arpStep(beatAt(nowOffset));
     }
 }
@@ -486,6 +487,19 @@ void Engine::arpBuildSequence() {
     if ((arp.mode == ArpUpDown || arp.mode == ArpDownUp) && arpSequence.size() > 2) {
         if (arp.mode == ArpDownUp) std::reverse(arpSequence.begin(), arpSequence.end());
         for (int i = int(arpSequence.size()) - 2; i >= 1; --i) arpSequence.push_back(arpSequence[i]);
+    }
+    // When the notes change (a chord's other keys arriving just after its first, or a new chord), carry on
+    // from the note that played last instead of from wherever the old order's index points.
+    const int size = int(arpSequence.size());
+    if (arpLastKey >= 0 && size > 0 && arp.mode != ArpRandom && arp.mode != ArpChord) {
+        int prev = (arpIndex - 1 + size) % size;
+        if (arpIndex > size || arpSequence[size_t(prev)].key != arpLastKey) {
+            for (int i = 0; i < size; ++i)
+                if (arpSequence[size_t(i)].key == arpLastKey) {
+                    arpIndex = (i + 1) % size;
+                    break;
+                }
+        }
     }
 }
 
@@ -524,6 +538,7 @@ void Engine::arpStep(double beat) {
         else idx = arpIndex % size;
         arpIndex = (idx + 1) % size;
         const auto& n = arpSequence[idx];
+        arpLastKey = n.key;
         if (arp.retrig || !arpLegatoStep(n.key, velocity(n.velocity), offBeat)) {
             voiceNoteOn(n.key, 0, velocity(n.velocity), -1, step == ArpStepAccent ? arp.accent : 0.0f);
             arpSounding.push_back({n.key, offBeat});

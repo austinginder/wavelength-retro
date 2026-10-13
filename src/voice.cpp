@@ -349,7 +349,7 @@ void Voice::controlUpdate(const VoiceSettings& s, const GlobalMod& g, int n) {
     // Modern's Sub: weight under low notes, a sine at the note itself (so the pitch doesn't move), full
     // up to C3 and gone by C5
     weightLvlPrev = weightLvl;
-    weightLvl = s.modernSub * s.era * 0.7f * clampf((72.0f - float(key)) / 24.0f + 1.0f, 0.0f, 1.0f) *
+    weightLvl = s.modernSub * s.era * 0.35f * clampf((72.0f - float(key)) / 24.0f + 1.0f, 0.0f, 1.0f) *
                 clampf((84.0f - float(key)) / 12.0f, 0.0f, 1.0f);
     subLvl = clampf(s.subLevel + mods[DstSubLevel], 0.0f, 1.0f);
     noiseLvl = clampf(s.noiseLevel + mods[DstNoiseLevel], 0.0f, 1.0f);

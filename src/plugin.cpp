@@ -205,12 +205,17 @@ public:
         }
         std::string macros;
         for (int i = 0; i < kMacros; ++i) macros += (i ? "," : "") + jsonString(macroNames[i]);
-        std::snprintf(num, sizeof num, "{\"l\":%.4f,\"r\":%.4f,\"limit\":%.2f}", ml, mr, gr);
-        cDecimal(num);
+        // one number at a time: cDecimal turns every comma into a dot, the JSON's own commas too
+        auto fixed = [&](float v, int digits) {
+            std::snprintf(num, sizeof num, "%.*f", digits, std::isfinite(v) ? double(v) : 0.0);
+            cDecimal(num);
+            return std::string(num);
+        };
+        std::string meter = "{\"l\":" + fixed(ml, 4) + ",\"r\":" + fixed(mr, 4) + ",\"limit\":" + fixed(gr, 2) + "}";
         return "{\"changes\":[" + changes + "],\"presetsGen\":" + std::to_string(presetsGen) +
                ",\"preset\":{\"index\":" + std::to_string(presetIndex) +
                ",\"name\":" + jsonString(presetName) + ",\"category\":" + jsonString(presetCategory) +
-               ",\"dirty\":" + (isDirty() ? "true" : "false") + "},\"macroNames\":[" + macros + "],\"meter\":" + num +
+               ",\"dirty\":" + (isDirty() ? "true" : "false") + "},\"macroNames\":[" + macros + "],\"meter\":" + meter +
                ",\"seqStep\":" + std::to_string(seqStep) + ",\"voices\":" + std::to_string(voices) + "}";
     }
 

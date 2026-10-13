@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds and runs every check: the state, value-text, chorus and chip tests, every factory preset
+# Builds and runs every check: the state, editor JSON, value-text, chorus and chip tests, every factory preset
 # rendered through the CLAP (fails on NaNs, clipping or silence), and the effect harnesses.
 #   scripts/check.sh            (BUILD=build-dev scripts/check.sh to use another build tree)
 # The editor's browser check is separate: node ui/dev/preview.mjs (needs Playwright).
@@ -17,6 +17,7 @@ fail=0
 step() { local name="$1"; shift; if "$@" > "$out/$name.log" 2>&1; then echo "ok    $name"; else echo "FAIL  $name (see $out/$name.log)"; tail -5 "$out/$name.log"; fail=1; fi; }
 
 step state "$build/wr-test-state"
+step editor-json "$build/wr-test-editor"
 step text "$build/wr-test-text"
 step chorus "$build/wr-test-chorus"
 step chips "$build/wr-test-chips"

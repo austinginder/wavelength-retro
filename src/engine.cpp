@@ -517,9 +517,12 @@ void Engine::arpStep(double beat) {
     const double stepLen = arp.stepBeats / std::exp2(2.0 * double(clampf(globalDst[DstArpRate], -1.0f, 1.0f)));
     const float gateLen = clampf(arp.gate + globalDst[DstArpGate], 0.05f, 1.0f);
     const double offBeat = beat + std::max(0.02, double(gateLen)) * stepLen;
+    // A note placed on a grid line can arrive a fraction of a sample early (hosts put events on whole
+    // samples): within a sample of a line counts as on it, or the next step would follow at once.
+    const double onLine = beatsPerSample / stepLen + 1e-6;
     // the pattern of rests and accents is locked to the song position while the host plays
     const uint64_t stepIndex = transport.playing && transport.hasBeats
-                                   ? uint64_t(std::max(0.0, std::floor(beat / stepLen + 1e-6)))
+                                   ? uint64_t(std::max(0.0, std::floor(beat / stepLen + onLine)))
                                    : arpStepCount;
     const int step = arp.steps[stepIndex % uint64_t(arp.patternLength)];
     auto velocity = [&](float v) { return step == ArpStepAccent ? std::min(1.0f, v + 0.45f * arp.accent) : v; };
@@ -545,7 +548,7 @@ void Engine::arpStep(double beat) {
         }
     }
     ++arpStepCount;
-    double grid = std::floor(beat / stepLen + 1e-6) + 1.0;  // (stepLen includes the rate modulation)
+    double grid = std::floor(beat / stepLen + onLine) + 1.0;  // (stepLen includes the rate modulation)
     double swing = (int64_t(grid) & 1) ? double(arp.swing) * 0.33 * stepLen : 0.0;
     arpNextBeat = grid * stepLen + swing;
 }

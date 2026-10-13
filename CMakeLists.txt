@@ -150,6 +150,10 @@ target_link_libraries(wr-test-state PRIVATE wr_impl)
 add_executable(wr-test-editor tests/editor_json.cpp)
 target_link_libraries(wr-test-editor PRIVATE wr_impl)
 
+add_executable(wr-test-arp tests/arp_order.cpp)
+target_link_libraries(wr-test-arp PRIVATE wr_core)
+target_compile_options(wr-test-arp PRIVATE ${WR_WARNINGS})
+
 add_executable(wr-test-text tests/text_roundtrip.cpp)
 target_link_libraries(wr-test-text PRIVATE wr_core)
 

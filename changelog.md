@@ -15,9 +15,10 @@ The first version: a retro synthesizer as a CLAP, VST3, Audio Unit (AUv2) and st
 - Effects: Lo-Fi (bit depth and sample-and-hold rate), Tape (wow, flutter, age, hiss), gated reverb, the Juno chorus and a string machine's ensemble, alongside distortion, phaser, delay, hall reverb, EQ, pump and the output limiter.
 - 77 factory presets in Lead, Bass, Pad, Keys, Brass, Pluck, Arp, Drums and FX, levelled per category and across Era, checked to sound at the written note.
 - An editor with Era in the top bar, oscillator displays that draw each chip's waveform, and FM (with the algorithm drawn), Tracker, Era, Arp and Matrix tabs.
-- Tests: `wr-test-chips` (frequency tables, volume steps, every type in tune at Era 0 and 100%, the tracker, the chip arpeggio, the NES level match), `wr-test-editor` (everything the editor reads parses as JSON, under a decimal-comma locale too) and `scripts/check.sh`.
+- Tests: `wr-test-chips` (frequency tables, volume steps, every type in tune at Era 0 and 100%, the tracker, the chip arpeggio, the NES level match), `wr-test-editor` (everything the editor reads parses as JSON, under a decimal-comma locale too), `wr-test-arp` (the arp's first steps on a chord, on and off whole samples) and `scripts/check.sh`.
 
 ### Fixed (from Wavelength Trance's code)
 - The editor shows the loaded preset's name, the output meter, the voice count, the tracker's step and changes the host makes. The plugin's status report put dots where its JSON needed commas, so the page dropped every one.
 - The arp no longer plays a chord's first note twice when the chord's notes arrive together.
-- Two-voice unison no longer plays one voice at full level and the other at the side level, which leaned the image to one side.
+- Unison with an even number of voices no longer plays one of the middle pair at full level and the other at the side level, which leaned the image to one side.
+- A chord placed on a beat no longer fires two arp steps at once at tempos where a beat isn't a whole number of samples (140 BPM at 48 kHz): it arrives a fraction of a sample before the grid line, and the arp scheduled its second step on that line.

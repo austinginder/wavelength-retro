@@ -1,4 +1,4 @@
-// Test and render harness for the tone/dynamics effects: distortion, EQ, limiter, trance gate, pump.
+// Test and render harness for the tone/dynamics effects: distortion, EQ, limiter, pump.
 // Build: clang++ -std=c++20 -O2 -Wall -Wextra -Isrc tools/fxtest_dyn.cpp -o $OUT/fxtest_dyn
 // Run:   $OUT/fxtest_dyn [out-dir] [--calibrate]
 // Prints PASS/FAIL lines with measurements and writes example renders (16-bit WAV) to out-dir.
@@ -16,7 +16,7 @@
 
 #include "fx/distortion.hpp"
 #include "fx/eq.hpp"
-#include "fx/gate.hpp"
+#include "fx/pump.hpp"
 #include "fx/limiter.hpp"
 
 using namespace wr;
@@ -616,71 +616,6 @@ void testLimiter() {
            "max |out - in| = %g, reduction %.3f dB (1 s after +12 dB noise)", err, grq);
 }
 
-// Trance gate ------------------------------------------------------------------------------------
-
-const bool kClassic[kGateSteps] = {1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1};
-
-// Gain curve of the gate on a constant input, with irregular block sizes and a non-zero start.
-Buf gateCurve(const bool* steps, float length, float atk, float rel, int n, double startBeat, double bpm) {
-    TranceGate g;
-    g.prepare(kSr);
-    Buf L(n, 1.0f), R(n, 1.0f);
-    double bps = bpm / 60.0 / kSr;
-    const int sizes[] = {512, 100, 333, 1, 512, 64, 257};
-    int k = 0;
-    for (int i = 0; i < n;) {
-        int m = std::min(sizes[k++ % 7], n - i);
-        g.set(steps, 16, 0.25f, length, atk, rel, 1.0f);
-        g.process(L.data() + i, R.data() + i, m, startBeat + i * bps, bps);
-        i += m;
-    }
-    return L;
-}
-
-void testGate() {
-    double bpm = 140, start = 1.37;  // start mid-step: beat 1.37 = step 5 (+0.48)
-    int n = int(kSr * 4);
-    Buf g = gateCurve(kClassic, 0.5f, 0.0f, 0.0f, n, start, bpm);
-    double stepSamples = 0.25 * 60.0 / bpm * kSr;  // 5142.857
-    double startStep = start / 0.25;
-    // Expected: on-steps open at their start and close half a step later.
-    std::vector<int> expRise, expFall, gotRise, gotFall;
-    for (int k = int(std::ceil(startStep)); (k - startStep) * stepSamples < n - 10; ++k) {
-        if (!kClassic[k % 16]) continue;
-        expRise.push_back(int(std::ceil((k - startStep) * stepSamples)));
-        expFall.push_back(int(std::ceil((k + 0.5 - startStep) * stepSamples)));
-    }
-    for (int i = 1; i < n; ++i) {
-        if (g[i - 1] <= 1e-6f && g[i] > 1e-6f) gotRise.push_back(i);
-        if (g[i - 1] >= 1 - 1e-6f && g[i] < 1 - 1e-6f) gotFall.push_back(i);
-    }
-    // the first on-step is already half over at the start (beat 1.37 = step 5 + 0.48 < length 0.5)
-    if (!gotFall.empty() && gotFall.front() < expFall.front() - int(stepSamples / 2)) gotFall.erase(gotFall.begin());
-    int worst = 0;
-    bool countOk = gotRise.size() == expRise.size() && gotFall.size() == expFall.size();
-    for (size_t i = 0; countOk && i < expRise.size(); ++i)
-        worst = std::max({worst, std::abs(gotRise[i] - expRise[i]), std::abs(gotFall[i] - expFall[i])});
-    report(countOk && worst <= 1, "gate edges 1/16 @ 140 BPM, len 0.5",
-           "%zu opens + %zu closes, max |measured - expected| = %d samples", gotRise.size(), gotFall.size(), worst);
-    std::string s;
-    for (size_t i = 0; i < std::min<size_t>(4, expRise.size()); ++i)
-        s += "open " + std::to_string(gotRise[i]) + "/" + std::to_string(expRise[i]) + ", close " +
-             std::to_string(gotFall[i]) + "/" + std::to_string(expFall[i]) + "; ";
-    info("measured/expected: %s...", s.c_str());
-
-    // Legato: steps 1 and 2 on (with the default 2 ms / 15 ms edges), length 1.
-    bool two[kGateSteps] = {1, 1};
-    Buf h = gateCurve(two, 1.0f, 0.002f, 0.015f, int(stepSamples * 3), 0.0, bpm);
-    int b = int(std::ceil(stepSamples));
-    float minAround = 1;
-    for (int i = b - 200; i < b + 200; ++i) minAround = std::min(minAround, h[i]);
-    float endOfPair = h[int(2 * stepSamples) - 1], after = h[int(2.5 * stepSamples)];
-    float expected = std::exp(-0.5f * float(stepSamples) / (0.015f * kSr));  // one release time constant
-    report(minAround >= 0.9999f && endOfPair >= 0.9999f && std::fabs(after - expected) < 1e-3f,
-           "gate legato across on-steps",
-           "min gain around the step 1|2 boundary %.6f, end of step 2 %.6f, mid step 3 %.4f (expect %.4f)",
-           minAround, endOfPair, after, expected);
-}
 
 // Pump -------------------------------------------------------------------------------------------
 
@@ -795,23 +730,10 @@ void testStress() {
     Stress sl = stress(3, [&](Rng&, float* l, float* rr, int n, double, double) { lim.process(l, rr, n); });
     report(sl.finite && sl.maxAbs <= 0.999, "stress limiter 60 s", "finite, max |y| = %.5f", sl.maxAbs);
 
-    TranceGate g;
-    g.prepare(kSr);
-    double maxIn = 0;
-    Stress sg = stress(4, [&](Rng& r, float* l, float* rr, int n, double beat, double bps) {
-        bool steps[kGateSteps];
-        for (bool& s : steps) s = r.unipolar() < 0.6f;
-        g.set(steps, 1 + int(r.unipolar() * 15.99f), kDivs[int(r.unipolar() * (kNumDivs - 0.01f))],
-              pick(r, 0.05f, 1), pick(r, 0, 0.05f), pick(r, 0, 0.25f), pick(r, 0, 1));
-        for (int i = 0; i < n; ++i) maxIn = std::max(maxIn, double(std::max(std::fabs(l[i]), std::fabs(rr[i]))));
-        g.process(l, rr, n, beat, bps);
-    });
-    report(sg.finite && sg.maxAbs <= maxIn, "stress trance gate 60 s", "finite, never louder than input (%.2f <= %.2f)",
-           sg.maxAbs, maxIn);
 
     Pump p;
     p.prepare(kSr);
-    maxIn = 0;
+    double maxIn = 0;
     Stress sp = stress(5, [&](Rng& r, float* l, float* rr, int n, double beat, double bps) {
         p.set(kDivs[int(r.unipolar() * (kNumDivs - 0.01f))], pick(r, 0, 1), pick(r, 0.05f, 1));
         for (int i = 0; i < n; ++i) maxIn = std::max(maxIn, double(std::max(std::fabs(l[i]), std::fabs(rr[i]))));
@@ -869,12 +791,6 @@ void testCpu() {
     Limiter lim;
     lim.prepare(kSr);
     double msLim = msPerSecond([&](float* l, float* r, int n, double, double) { lim.process(l, r, n); });
-    TranceGate g;
-    g.prepare(kSr);
-    double msGate = msPerSecond([&](float* l, float* r, int n, double beat, double bps) {
-        g.set(kClassic, 16, 0.25f, 0.75f, 0.002f, 0.015f, 1);
-        g.process(l, r, n, beat, bps);
-    });
     Pump p;
     p.prepare(kSr);
     double msPump = msPerSecond([&](float* l, float* r, int n, double beat, double bps) {
@@ -883,7 +799,7 @@ void testCpu() {
     });
     std::printf("CPU   ms per second of 48 kHz stereo (lower is better)\n");
     info("distortion: %s(Fold, drive modulated per block: %.3f)", s.c_str(), msMod);
-    info("eq %.3f   limiter %.3f   trance gate %.3f   pump %.3f", msEq, msLim, msGate, msPump);
+    info("eq %.3f   limiter %.3f   pump %.3f", msEq, msLim, msPump);
 }
 
 // Renders ----------------------------------------------------------------------------------------
@@ -952,16 +868,6 @@ void renders(const std::string& dir) {
     writeWav(dir + "/chord_dry.wav", cL, cR);
     {
         Buf L = cL, R = cR;
-        TranceGate g;
-        g.prepare(kSr);
-        blocks(L, R, [&](float* l, float* r, int n, int off) {
-            g.set(kClassic, 16, 0.25f, 0.75f, 0.002f, 0.015f, 1.0f);
-            g.process(l, r, n, off * bps, bps);
-        });
-        writeWav(dir + "/chord_gate.wav", L, R);
-    }
-    {
-        Buf L = cL, R = cR;
         Pump p;
         p.prepare(kSr);
         blocks(L, R, [&](float* l, float* r, int n, int off) {
@@ -995,7 +901,7 @@ void renders(const std::string& dir) {
         std::snprintf(b, sizeof b, "%s %+.1f dB (lim %.1f)  ", kTypeNames[t], rel, gr);
         peaks += b;
     }
-    std::printf("WAV   %s/{chord_dry,chord_gate,chord_pump,bass_dry,bass_dist_<type>}.wav\n", dir.c_str());
+    std::printf("WAV   %s/{chord_dry,chord_pump,bass_dry,bass_dist_<type>}.wav\n", dir.c_str());
     info("bass at drive 0.6, RMS re dry: %s", peaks.c_str());
 }
 
@@ -1021,7 +927,6 @@ int main(int argc, char** argv) {
     testEq();
     testJumps();
     testLimiter();
-    testGate();
     testPump();
     testStress();
     testCpu();

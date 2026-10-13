@@ -152,3 +152,7 @@ target_link_libraries(wr-test-text PRIVATE wr_core)
 
 add_executable(wr-test-chorus tests/chorus_ensemble.cpp)
 target_include_directories(wr-test-chorus PRIVATE src)
+
+add_executable(wr-test-chips tests/chips.cpp)
+target_link_libraries(wr-test-chips PRIVATE wr_core)
+target_compile_options(wr-test-chips PRIVATE ${WR_WARNINGS})

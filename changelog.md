@@ -11,6 +11,7 @@ The first version: a retro synthesizer as a CLAP, VST3, Audio Unit (AUv2) and st
 - Era: from the hardware's own sound (the chips' frequency registers, volume steps, DAC curves and console output stages) to a polished modern one, with a Modern section of layers it brings in (Double, Width, Sub, Space, Glue, Air). Level-matched, and a mod-matrix source.
 - Filters after the synths they come from: ladder, Juno, Oberheim SEM (low-pass, band-pass, high-pass, notch), MS-20 low-pass and high-pass, SID low-pass, band-pass and high-pass, Vowel, or Off.
 - Tracker: per-note pitch, shape and level sequences stepped at a frame rate or a tempo division, with loop points.
+- An icon: the app, the CLAP, the VST3 and the Audio Unit show the editor's striped sunset over a square wave and a horizon grid in Finder, Spotlight and the Dock. `assets/icon.svg` is the source; `scripts/make-icon.sh` builds `assets/icon.icns`.
 - The chip arpeggio (Arp Retrig off): one note stepping through the held chord without restarting its envelopes; arp rates in Hz.
 - Effects: Lo-Fi (bit depth and sample-and-hold rate), Tape (wow, flutter, age, hiss), gated reverb, the Juno chorus and a string machine's ensemble, alongside distortion, phaser, delay, hall reverb, EQ, pump and the output limiter.
 - 76 factory presets in Lead, Bass, Pad, Keys, Brass, Pluck, Arp, Drums and FX, levelled per category and across Era, checked to sound at the written note.

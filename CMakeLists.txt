@@ -128,11 +128,18 @@ if (APPLE)
       ${CMAKE_BINARY_DIR}/wavelength-retro_auv2-build-helper-output/auv2_Info.plist
       "$<TARGET_BUNDLE_CONTENT_DIR:wavelength-retro_auv2>/Info.plist"
     DEPENDS wavelength-retro_auv2
-    COMMENT "Refreshing the AU's Info.plist")
+    COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/assets/icon.icns
+      "$<TARGET_BUNDLE_CONTENT_DIR:wavelength-retro_auv2>/Resources/Icon.icns"
+    COMMAND plutil -replace CFBundleIconFile -string Icon "$<TARGET_BUNDLE_CONTENT_DIR:wavelength-retro_auv2>/Info.plist"
+    COMMENT "Refreshing the AU's Info.plist and icon")
   # clap-wrapper names the standalone app "<name>.standalone", which isn't a valid bundle identifier
   add_custom_command(TARGET wavelength-retro_standalone POST_BUILD
     COMMAND plutil -replace CFBundleIdentifier -string "${WR_PLUGIN_ID}.standalone"
       "$<TARGET_BUNDLE_CONTENT_DIR:wavelength-retro_standalone>/Info.plist")
+  include(cmake/icon.cmake)
+  foreach(format clap vst3 standalone)
+    add_bundle_icon(wavelength-retro_${format} ${CMAKE_SOURCE_DIR}/assets/icon.icns)
+  endforeach()
 endif()
 
 # Tools: offline renderer (drives the CLAP in-process) and the parameter table as JSON.

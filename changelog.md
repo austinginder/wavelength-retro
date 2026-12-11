@@ -2,6 +2,11 @@
 
 All notable changes to Wavelength Retro. Versions follow semantic versioning.
 
+## [0.1.2] - 2026-12-11
+
+### Fixed
+- Windows: the editor was empty when opened a second time (FL Studio). Closing it told WebView2 to hide, and reopening made the window visible without the message that tells WebView2 to show again; the editor now sends it every time it is shown.
+
 ## [0.1.1] - 2026-12-11
 
 The Windows editor: it shows up, opens again without taking the host down, and fits scaled displays.

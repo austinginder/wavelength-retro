@@ -11,7 +11,9 @@ Fetched at configure time, not stored in this repository.
 | [choc](https://github.com/Tracktion/choc) | The editor's WebView, JSON | ISC |
 | [RtAudio](https://github.com/thestk/rtaudio) 6.0.1 | Audio output in the standalone app (through clap-wrapper) | MIT-style |
 | [RtMidi](https://github.com/thestk/rtmidi) 6.0.0 | MIDI input in the standalone app (through clap-wrapper) | MIT-style |
+| WebView2Loader (Microsoft, embedded in choc) | Starts the editor's WebView2 on Windows | BSD-3-Clause |
+| [mingw-w64](https://www.mingw-w64.org) runtime and [LLVM](https://llvm.org) libc++, libunwind (through [llvm-mingw](https://github.com/mstorsjo/llvm-mingw)) | Linked into the Windows build | ZPL 2.1 and MIT-style (mingw-w64), Apache 2.0 with LLVM exception (LLVM) |
 
-The macOS release archive has each of these licences in `licenses/`.
+The macOS and Windows release archives have the licences of what each links in `licenses/`.
 
 The browser build (`web/`) contains only this repository's code, choc's JSON, and the C and C++ runtime [Emscripten](https://emscripten.org) compiles in (musl, MIT; LLVM libc++ and libc++abi, Apache 2.0 with LLVM exception).

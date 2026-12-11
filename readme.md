@@ -6,7 +6,27 @@ It is a sibling of [Wavelength Trance](https://github.com/austinginder/wavelengt
 
 ## Download
 
-Not released yet. Build it from source (below); the plugins land in `build/plugins/`.
+- **macOS:** [wavelength-retro-macos.zip](https://github.com/austinginder/wavelength-retro/releases/latest/download/wavelength-retro-macos.zip) has the CLAP, VST3, Audio Unit and standalone app for macOS 11 or later, universal (Apple silicon and Intel).
+- **Windows:** [wavelength-retro-windows.zip](https://github.com/austinginder/wavelength-retro/releases/latest/download/wavelength-retro-windows.zip) has the CLAP and VST3 for 64-bit Windows 10 or later.
+
+On macOS:
+
+1. Copy `Wavelength Retro.clap` to `~/Library/Audio/Plug-Ins/CLAP`, `.vst3` to `~/Library/Audio/Plug-Ins/VST3` and `.component` to `~/Library/Audio/Plug-Ins/Components`, and the app wherever you like.
+2. The builds aren't notarized by Apple yet, so macOS quarantines them after a download. Clear that once in Terminal:
+   ```sh
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/*/Wavelength\ Retro.*
+   xattr -dr com.apple.quarantine /Applications/Wavelength\ Retro.app
+   ```
+3. Rescan plugins in your DAW. Logic and GarageBand see the Audio Unit after a restart.
+
+On Windows:
+
+1. Copy `Wavelength Retro.clap` to `C:\Program Files\Common Files\CLAP` and the `Wavelength Retro.vst3` folder to `C:\Program Files\Common Files\VST3`.
+2. Rescan plugins in your DAW.
+
+The editor runs in Microsoft Edge WebView2, which Windows 11 and current Windows 10 already have (if it stays blank, install the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)). The Windows builds are new: their sound is tested (every factory preset measures the same as on a Mac) but the editor hasn't been tried on real hardware yet, so please [open an issue](https://github.com/austinginder/wavelength-retro/issues) if anything misbehaves. There's no standalone app on Windows yet.
+
+Linux builds aren't released yet: the plugins build there, but the editor has no Linux window yet.
 
 ## Era
 
@@ -82,7 +102,7 @@ The plugins land in `build/plugins/`: `Wavelength Retro.clap`, `.vst3`, `.compon
 
 ## Releases
 
-`scripts/build-release.sh v0.1.0 [--web] [--upload]` builds a tag on a Mac: the universal plugins (signed ad hoc), a smoke render through `wr-render`, `wavelength-retro-macos.zip` with the licences of everything linked in, the browser demo as `wavelength-retro-web.zip` with `--web`, and SHA256SUMS.txt, uploaded to the GitHub release with `--upload`.
+`scripts/build-release.sh v0.1.0 [--web] [--no-windows] [--upload]` builds a tag on a Mac: the universal plugins (signed ad hoc), a smoke render through `wr-render`, `wavelength-retro-macos.zip` with the licences of everything linked in, the Windows CLAP and VST3 cross-compiled with llvm-mingw in Docker and smoke-tested under Wine (factory presets through `wr-render.exe`, then Wavelength for Windows loading both plugins) as `wavelength-retro-windows.zip`, the browser demo as `wavelength-retro-web.zip` with `--web`, and SHA256SUMS.txt, uploaded to the GitHub release with `--upload`.
 
 ## Layout
 

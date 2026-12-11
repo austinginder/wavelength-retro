@@ -84,6 +84,12 @@ FetchContent_Declare(clap_wrapper
 FetchContent_MakeAvailable(clap vst3sdk clap_wrapper)
 
 set(VST3_SDK_ROOT ${vst3sdk_SOURCE_DIR} CACHE PATH "" FORCE)
+# The standalone app's audio (RtAudio) on macOS is Core Audio only: Homebrew's PulseAudio or JACK would
+# otherwise be picked up and linked in, and the app wouldn't run on Macs without them.
+if (APPLE)
+  set(RTAUDIO_API_PULSE OFF CACHE BOOL "" FORCE)
+  set(RTAUDIO_API_JACK OFF CACHE BOOL "" FORCE)
+endif()
 set(CLAP_WRAPPER_DOWNLOAD_DEPENDENCIES TRUE CACHE BOOL "" FORCE)
 add_subdirectory(${clap_wrapper_SOURCE_DIR} ${CMAKE_BINARY_DIR}/clap-wrapper EXCLUDE_FROM_ALL)
 

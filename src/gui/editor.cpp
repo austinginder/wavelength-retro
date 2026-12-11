@@ -42,6 +42,16 @@ std::string argString(const choc::value::ValueView& args, uint32_t i) {
     return std::string(args[i].getString());
 }
 
+#if defined(_WIN32)
+// choc's window passes WM_SHOWWINDOW on to the WebView2 controller (IsVisible), but Windows sends it
+// only when the visibility changes. Send it either way, so a window shown again after detach() is not
+// left visible with a controller that was last told to hide (FL Studio: an empty editor on reopen).
+void showChild(HWND child, bool visible) {
+    ShowWindow(child, visible ? SW_SHOW : SW_HIDE);
+    SendMessageW(child, WM_SHOWWINDOW, visible ? TRUE : FALSE, 0);
+}
+#endif
+
 }  // namespace
 
 struct Editor::Impl {
@@ -143,8 +153,11 @@ bool Editor::attach(void* parent, bool takeFocus, int width, int height) {
 #elif defined(_WIN32)
     HWND child = (HWND)view;
     SetParent(child, (HWND)parent);
-    SetWindowLongPtr(child, GWL_STYLE, (GetWindowLongPtr(child, GWL_STYLE) & ~WS_POPUP) | WS_CHILD | WS_VISIBLE);
-    SetWindowPos(child, nullptr, 0, 0, width, height, SWP_NOZORDER | SWP_SHOWWINDOW);
+    // WS_VISIBLE is left to showChild: setting it in the style skips the WM_SHOWWINDOW WebView2 needs
+    SetWindowLongPtr(child, GWL_STYLE, (GetWindowLongPtr(child, GWL_STYLE) & ~(WS_POPUP | WS_VISIBLE)) | WS_CHILD);
+    SetWindowPos(child, nullptr, 0, 0, width, height, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+    SendMessageW(child, WM_SIZE, SIZE_RESTORED, MAKELPARAM(width, height));  // choc fits WebView2 to it
+    showChild(child, true);
     if (takeFocus) SetFocus(child);
     return true;
 #else
@@ -168,7 +181,7 @@ void Editor::detach() {
 #if defined(_WIN32)
     HWND child = (HWND)impl->webview->getViewHandle();
     if (!IsWindow(child)) return;
-    ShowWindow(child, SW_HIDE);
+    showChild(child, false);
     SetParent(child, nullptr);
     SetWindowLongPtr(child, GWL_STYLE, (GetWindowLongPtr(child, GWL_STYLE) & ~(WS_CHILD | WS_VISIBLE)) | WS_POPUP);
 #elif defined(__APPLE__)
@@ -191,7 +204,7 @@ void Editor::setVisible(bool visible) {
 #if defined(__APPLE__)
     choc::objc::call<void>((id)impl->webview->getViewHandle(), "setHidden:", (BOOL)!visible);
 #elif defined(_WIN32)
-    ShowWindow((HWND)impl->webview->getViewHandle(), visible ? SW_SHOW : SW_HIDE);
+    showChild((HWND)impl->webview->getViewHandle(), visible);
 #else
     (void)visible;
 #endif

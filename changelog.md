@@ -2,7 +2,7 @@
 
 All notable changes to Wavelength Retro. Versions follow semantic versioning.
 
-## [Unreleased]
+## [0.1.0] - 2026-12-11
 
 The first version: a retro synthesizer as a CLAP, VST3, Audio Unit (AUv2) and standalone app for macOS, a CLAP and VST3 for Windows, and the same engine and editor in a web browser. Built on Wavelength Trance's framework.
 

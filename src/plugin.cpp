@@ -617,6 +617,18 @@ private:
     SpscQueue<UiNote, 512> noteQueue;
     bool standalone = false;
     std::unique_ptr<Editor> editor;
+#if defined(_WIN32)
+    double guiScale = 0;  // the host's set_scale, 0 until it calls it
+#endif
+    uint32_t guiWidth() const { return uint32_t(kEditorWidth * effectiveGuiScale() + 0.5); }
+    uint32_t guiHeight() const { return uint32_t(kEditorHeight * effectiveGuiScale() + 0.5); }
+    double effectiveGuiScale() const {
+#if defined(_WIN32)
+        return guiScale > 0 ? guiScale : Editor::systemScale();
+#else
+        return 1.0;
+#endif
+    }
     std::vector<double> uiSent;
 
     std::vector<Preset> presets;
@@ -755,7 +767,10 @@ const clap_plugin_gui Plugin::guiExt = {
     [](const clap_plugin* p, const char* api, bool floating) {
         if (floating || std::strcmp(api, kGuiApi)) return false;
         auto* s = self(p);
-        s->editor = std::make_unique<Editor>(*s);
+        // Windows keeps the editor between opens (see destroy); one whose window the host took with
+        // its own is rebuilt.
+        if (s->editor && !s->editor->alive()) s->editor.reset();
+        if (!s->editor) s->editor = std::make_unique<Editor>(*s);
         s->uiSent.clear();  // a new page needs every value
         if (!s->editor->ok()) {
             s->editor.reset();
@@ -763,24 +778,45 @@ const clap_plugin_gui Plugin::guiExt = {
         }
         return true;
     },
-    [](const clap_plugin* p) { self(p)->editor.reset(); },
-    [](const clap_plugin*, double) { return false; },
-    [](const clap_plugin*, uint32_t* w, uint32_t* h) {
-        *w = kEditorWidth;
-        *h = kEditorHeight;
+    [](const clap_plugin* p) {
+        auto& e = self(p)->editor;
+#if defined(_WIN32)
+        // Keep the page: tearing WebView2 down and starting it again crashed FL Studio on reopen.
+        if (e && e->alive()) {
+            e->detach();
+            return;
+        }
+#endif
+        e.reset();
+    },
+    [](const clap_plugin* p, double scale) {
+#if defined(_WIN32)
+        // Windows sizes are physical pixels: scale the window, and WebView2 scales the page to match.
+        if (scale <= 0) return false;
+        self(p)->guiScale = scale;
+        return true;
+#else
+        (void)p;
+        (void)scale;
+        return false;
+#endif
+    },
+    [](const clap_plugin* p, uint32_t* w, uint32_t* h) {
+        *w = self(p)->guiWidth();
+        *h = self(p)->guiHeight();
         return true;
     },
     [](const clap_plugin*) { return false; },
     [](const clap_plugin*, clap_gui_resize_hints*) { return false; },
-    [](const clap_plugin*, uint32_t* w, uint32_t* h) {
-        *w = kEditorWidth;
-        *h = kEditorHeight;
+    [](const clap_plugin* p, uint32_t* w, uint32_t* h) {
+        *w = self(p)->guiWidth();
+        *h = self(p)->guiHeight();
         return true;
     },
-    [](const clap_plugin*, uint32_t w, uint32_t h) { return w == kEditorWidth && h == kEditorHeight; },
+    [](const clap_plugin* p, uint32_t w, uint32_t h) { return w == self(p)->guiWidth() && h == self(p)->guiHeight(); },
     [](const clap_plugin* p, const clap_window* window) {
         auto* s = self(p);
-        return s->editor && s->editor->attach(window->ptr, s->standalone);
+        return s->editor && s->editor->attach(window->ptr, s->standalone, int(s->guiWidth()), int(s->guiHeight()));
     },
     [](const clap_plugin*, const clap_window*) { return false; },
     [](const clap_plugin*, const char*) {},

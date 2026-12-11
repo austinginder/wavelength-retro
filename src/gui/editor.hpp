@@ -38,8 +38,15 @@ public:
     bool ok() const;
     // NSView* on macOS, HWND on Windows. takeFocus gives the page the keyboard (standalone only: in a
     // DAW the keyboard belongs to the host).
-    bool attach(void* parentWindow, bool takeFocus);
+    bool attach(void* parentWindow, bool takeFocus, int width, int height);
     void setVisible(bool visible);
+    // Takes the editor out of the host's window but keeps the page running, so the next attach
+    // shows it again at once (Windows: closing and recreating WebView2 is slow and fragile in hosts).
+    void detach();
+    // False once the host has destroyed the window the editor was in, taking ours with it.
+    bool alive() const;
+    // The display scale a Windows host that never calls set_scale is likely running at.
+    static double systemScale();
 
 private:
     struct Impl;

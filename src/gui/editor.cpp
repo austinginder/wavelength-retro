@@ -55,10 +55,14 @@ struct Editor::Impl {
 #if !defined(NDEBUG)
         options.enableDebugMode = true;
 #endif
+        // WebView2 on Windows starts up asynchronously: until it calls webviewIsReady, bind() and
+        // setHTML() fail and do nothing, so the page is set up there. macOS calls it while the WebView
+        // is being constructed, so the page loads at the same moment as before.
+        options.webviewIsReady = [this](choc::ui::WebView& view) { setUp(view); };
         webview = std::make_unique<choc::ui::WebView>(options);
-        if (!webview->loadedOK()) return;
+    }
 
-        auto& w = *webview;
+    void setUp(choc::ui::WebView& w) {
         w.bind("wrGetParams", [this](const choc::value::ValueView&) { return parseOrNull(controller.paramsJson()); });
         w.bind("wrBeginEdit", [this](const choc::value::ValueView& args) {
             controller.beginEdit(uint32_t(argNumber(args, 0)));
@@ -110,6 +114,11 @@ struct Editor::Impl {
 #if defined(__APPLE__)
         if (webview && webview->getViewHandle())
             choc::objc::call<void>((id)webview->getViewHandle(), "removeFromSuperview");
+#elif defined(_WIN32)
+        if (webview && IsWindow((HWND)webview->getViewHandle())) {
+            ShowWindow((HWND)webview->getViewHandle(), SW_HIDE);
+            SetParent((HWND)webview->getViewHandle(), nullptr);
+        }
 #endif
         webview.reset();
     }
@@ -120,11 +129,11 @@ Editor::~Editor() = default;
 
 bool Editor::ok() const { return impl->webview && impl->webview->loadedOK(); }
 
-bool Editor::attach(void* parent, bool takeFocus) {
+bool Editor::attach(void* parent, bool takeFocus, int width, int height) {
     if (!ok() || !parent) return false;
     void* view = impl->webview->getViewHandle();
 #if defined(__APPLE__)
-    choc::objc::CGRect frame{{0, 0}, {double(kEditorWidth), double(kEditorHeight)}};
+    choc::objc::CGRect frame{{0, 0}, {double(width), double(height)}};
     choc::objc::call<void>((id)view, "setFrame:", frame);
     choc::objc::call<void>((id)parent, "addSubview:", (id)view);
     if (takeFocus)
@@ -135,7 +144,7 @@ bool Editor::attach(void* parent, bool takeFocus) {
     HWND child = (HWND)view;
     SetParent(child, (HWND)parent);
     SetWindowLongPtr(child, GWL_STYLE, (GetWindowLongPtr(child, GWL_STYLE) & ~WS_POPUP) | WS_CHILD | WS_VISIBLE);
-    SetWindowPos(child, nullptr, 0, 0, kEditorWidth, kEditorHeight, SWP_NOZORDER | SWP_SHOWWINDOW);
+    SetWindowPos(child, nullptr, 0, 0, width, height, SWP_NOZORDER | SWP_SHOWWINDOW);
     if (takeFocus) SetFocus(child);
     return true;
 #else
@@ -143,6 +152,38 @@ bool Editor::attach(void* parent, bool takeFocus) {
     (void)takeFocus;
     return false;
 #endif
+}
+
+bool Editor::alive() const {
+    if (!ok()) return false;
+#if defined(_WIN32)
+    return IsWindow((HWND)impl->webview->getViewHandle()) != 0;
+#else
+    return true;
+#endif
+}
+
+void Editor::detach() {
+    if (!ok()) return;
+#if defined(_WIN32)
+    HWND child = (HWND)impl->webview->getViewHandle();
+    if (!IsWindow(child)) return;
+    ShowWindow(child, SW_HIDE);
+    SetParent(child, nullptr);
+    SetWindowLongPtr(child, GWL_STYLE, (GetWindowLongPtr(child, GWL_STYLE) & ~(WS_CHILD | WS_VISIBLE)) | WS_POPUP);
+#elif defined(__APPLE__)
+    choc::objc::call<void>((id)impl->webview->getViewHandle(), "removeFromSuperview");
+#endif
+}
+
+double Editor::systemScale() {
+#if defined(_WIN32)
+    // GetDpiForSystem is Windows 10 1607+; a host that isn't DPI aware gets 96 (Windows scales it).
+    using Fn = UINT(WINAPI*)();
+    if (auto fn = (Fn)(void*)GetProcAddress(GetModuleHandleW(L"user32.dll"), "GetDpiForSystem"))
+        if (UINT dpi = fn(); dpi >= 96) return dpi / 96.0;
+#endif
+    return 1.0;
 }
 
 void Editor::setVisible(bool visible) {

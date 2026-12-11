@@ -26,6 +26,16 @@ FetchContent_Declare(choc
   SOURCE_SUBDIR wr-no-build)
 FetchContent_MakeAvailable(choc)
 
+# Windows builds are cross-compiled with llvm-mingw (scripts/build-release.sh): link the C++
+# runtime in, name the modules without mingw's "lib" prefix, and give the VST3 SDK the <exception>
+# include its threadchecker_win32.cpp leaves out (MSVC pulls it in through other headers).
+if (MINGW)
+  add_link_options(-static)
+  set(CMAKE_SHARED_LIBRARY_PREFIX "")
+  set(CMAKE_SHARED_MODULE_PREFIX "")
+  add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-include$<SEMICOLON>exception>)
+endif()
+
 set(WR_WARNINGS -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare)
 
 # The browser build (emcmake cmake -S . -B build-web): the engine as WebAssembly plus the demo page
@@ -102,6 +112,13 @@ elseif (UNIX)
   target_link_libraries(wr_impl PUBLIC PkgConfig::WEBKIT)
 endif()
 
+# The standalone app: clap-wrapper's Windows host needs MSVC (WIL), so mingw builds go without it.
+if (MINGW)
+  set(WR_STANDALONE "")
+else()
+  set(WR_STANDALONE STANDALONE_CONFIGURATIONS standalone "${WR_PLUGIN_NAME}" "${WR_PLUGIN_ID}")
+endif()
+
 make_clapfirst_plugins(
   TARGET_NAME wavelength-retro
   IMPL_TARGET wr_impl
@@ -116,8 +133,7 @@ make_clapfirst_plugins(
   AUV2_MANUFACTURER_CODE "Wvln"
   AUV2_SUBTYPE_CODE "WvRt"
   AUV2_INSTRUMENT_TYPE "aumu"
-  STANDALONE_CONFIGURATIONS
-    standalone "${WR_PLUGIN_NAME}" "${WR_PLUGIN_ID}")
+  ${WR_STANDALONE})
 
 # clap-wrapper copies the AU's real Info.plist (with its AudioComponents entry) into the bundle only
 # when the AU relinks, but every CMake configure rewrites the bundle's plist with a plain default. Copy

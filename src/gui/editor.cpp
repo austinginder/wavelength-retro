@@ -1,12 +1,14 @@
 #include "gui/editor.hpp"
 
+#if defined(_WIN32)
+#include <windows.h>  // before choc, whose own LoadLibrary declarations clash with mingw-w64's
+#endif
+
 #include "choc/gui/choc_WebView.h"
 #include "choc/text/choc_JSON.h"
 
 #if defined(__APPLE__)
 #include "choc/platform/choc_ObjectiveCHelpers.h"
-#elif defined(_WIN32)
-#include <windows.h>
 #endif
 
 namespace wr {
